@@ -133,7 +133,11 @@ class SplashActivity : BaseActivity() {
             UnpackSingleFilesTask(this).run()
         }.execute()
 
-        binding.startButton.isClickable = true
+        if (!isStarted && !isFinishing && !isDestroyed) {
+            isStarted = true
+            binding.splashText.setText(R.string.splash_screen_installing)
+            installableAdapter.startAllTasks()
+        }
     }
 
     private fun toMain() {

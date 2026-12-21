@@ -30,6 +30,8 @@ jobs:
           ./gradlew jre_lwjgl3glfw:build --no-daemon
 
       - name: Build ZeinLauncher APK (${{ matrix.arch }})
+        env:
+          ZEIN_BUILD_NUMBER: ${{ github.run_number }}
         run: |
           chmod +x gradlew
           ./gradlew ZeinLauncher:assembleDebug -Darch=${{ matrix.arch }} --no-daemon
@@ -78,6 +80,7 @@ jobs:
           find raw-artifacts -type f -name '*.apk' -exec cp {} release-files/ \;
           ls -lh release-files/
           (cd release-files && sha256sum *.apk > SHA256SUMS.txt)
+          REPO="${{ github.repository }}" RUN_NUM="${{ github.run_number }}" MSG="${{ github.event.head_commit.message }}" python3 -c "import json,os; b='https://github.com/'+os.environ['REPO']+'/releases/download/latest'; sz=lambda f: os.path.getsize('release-files/'+f) if os.path.exists('release-files/'+f) else 0; open('release-files/zein-update.json','w').write(json.dumps({'buildNumber':int(os.environ['RUN_NUM']),'versionName':'v1.4.1.4-'+os.environ['RUN_NUM'],'changelog':os.environ.get('MSG','Update'),'arm64Url':b+'/ZeinLauncher-arm64.apk','arm64Size':sz('ZeinLauncher-arm64.apk'),'armUrl':b+'/ZeinLauncher-arm.apk','armSize':sz('ZeinLauncher-arm.apk'),'allUrl':b+'/ZeinLauncher-all.apk','allSize':sz('ZeinLauncher-all.apk')},indent=2))"
           if gh release view latest -R "${{ github.repository }}" >/dev/null 2>&1; then
             gh release upload latest release-files/* --clobber -R "${{ github.repository }}"
             gh release edit latest --notes "Auto-built from commit ${{ github.sha }}" -R "${{ github.repository }}"

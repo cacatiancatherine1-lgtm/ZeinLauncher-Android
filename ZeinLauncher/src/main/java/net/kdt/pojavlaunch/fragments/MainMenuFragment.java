@@ -116,6 +116,7 @@ public class MainMenuFragment extends FragmentWithAnim {
         binding.versionInfo.setSelected(true);
 
         refreshCurrentVersion();
+        com.zein.launcher.feature.update.ZeinUpdateManager.attach(this, binding.zeinUpdateCard, binding.updateTitle, binding.updateSubtitle, binding.updateProgress, binding.updateLaterBtn, binding.updateChangelogBtn, binding.updateNowBtn, binding.updateCheckButton);
     }
 
     private void refreshCurrentVersion() {
