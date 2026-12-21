@@ -15,10 +15,10 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
           java-version: '17'
@@ -34,8 +34,25 @@ jobs:
           chmod +x gradlew
           ./gradlew ZeinLauncher:assembleDebug -Darch=${{ matrix.arch }} --no-daemon
 
+      - name: Verify & Prepare APK (${{ matrix.arch }})
+        run: |
+          mkdir -p dist
+          APK=$(find ZeinLauncher/build/outputs/apk/debug -maxdepth 1 -name '*.apk' | head -n 1)
+          if [ -z "$APK" ]; then
+            echo "::error::No APK found"
+            exit 1
+          fi
+          ls -lh "$APK"
+          SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          ZIPALIGN=$(find "$SDK_DIR/build-tools" -name zipalign 2>/dev/null | sort -V | tail -n 1)
+          APKSIGNER=$(find "$SDK_DIR/build-tools" -name apksigner 2>/dev/null | sort -V | tail -n 1)
+          if [ -n "$ZIPALIGN" ]; then "$ZIPALIGN" -c 4 "$APK"; fi
+          if [ -n "$APKSIGNER" ]; then "$APKSIGNER" verify --verbose "$APK"; fi
+          cp "$APK" "dist/ZeinLauncher-${{ matrix.arch }}.apk"
+
       - name: Upload APK (${{ matrix.arch }})
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
-          name: ZeinLauncher-${{ matrix.arch }}
-          path: ZeinLauncher/build/outputs/apk/debug/*.apk
+          path: dist/ZeinLauncher-${{ matrix.arch }}.apk
+          archive: false
+          if-no-files-found: error
