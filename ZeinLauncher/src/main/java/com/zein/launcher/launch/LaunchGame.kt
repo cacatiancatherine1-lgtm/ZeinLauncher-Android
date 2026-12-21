@@ -52,6 +52,14 @@ class LaunchGame {
             val networkAvailable = NetworkUtils.isNetworkAvailable(context)
 
             fun launch(setOfflineAccount: Boolean = false) {
+                if (!com.zein.launcher.feature.unpack.ZeinAutoUnpack.isDone) {
+                    Toast.makeText(context, "Preparing runtime...", Toast.LENGTH_SHORT).show()
+                    Thread {
+                        com.zein.launcher.feature.unpack.ZeinAutoUnpack.awaitReady()
+                        android.os.Handler(android.os.Looper.getMainLooper()).post { launch(setOfflineAccount) }
+                    }.start()
+                    return
+                }
                 version.offlineAccountLogin = setOfflineAccount
 
                 val versionName = version.getVersionName()

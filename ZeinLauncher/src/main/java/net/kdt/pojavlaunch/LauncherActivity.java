@@ -597,29 +597,29 @@ public class LauncherActivity extends BaseActivity {
                 Palette palette = Palette.from(bitmap).generate();
 
                 boolean isDarkMode = ZHTools.isDarkMode(this);
-                binding.topLayout.setBackgroundColor(
-                        isDarkMode ?
-                                palette.getDarkVibrantColor(backgroundMenuTop) :
-                                palette.getLightVibrantColor(backgroundMenuTop)
-                );
+                binding.topLayout.setBackgroundColor(android.graphics.Color.TRANSPARENT);
 
                 int mutedColor = isDarkMode ?
                         palette.getLightMutedColor(0xFFFFFFFF) :
                         palette.getDarkMutedColor(0xFFFFFFFF);
 
                 ColorStateList colorStateList = ColorStateList.valueOf(mutedColor);
-                binding.appTitleText.setTextColor(mutedColor);
+                binding.appTitleText.setTextColor(0xFFFFFFFF);
                 binding.downloadButton.setImageTintList(colorStateList);
                 binding.settingButton.setImageTintList(colorStateList);
+        binding.downloadButton.setVisibility(View.GONE);
+        binding.settingButton.setVisibility(View.GONE);
 
                 return;
             }
         }
-        binding.topLayout.setBackgroundColor(backgroundMenuTop);
+        binding.topLayout.setBackgroundColor(android.graphics.Color.TRANSPARENT);
         binding.appTitleText.setTextColor(ContextCompat.getColor(this, R.color.menu_bar_text));
         ColorStateList colorStateList = ColorStateList.valueOf(0xFFFFFFFF);
         binding.downloadButton.setImageTintList(colorStateList);
         binding.settingButton.setImageTintList(colorStateList);
+        binding.downloadButton.setVisibility(View.GONE);
+        binding.settingButton.setVisibility(View.GONE);
     }
 
     @SuppressWarnings("SameParameterValue")
