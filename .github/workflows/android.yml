@@ -78,9 +78,9 @@ jobs:
           find raw-artifacts -type f -name '*.apk' -exec cp {} release-files/ \;
           ls -lh release-files/
           (cd release-files && sha256sum *.apk > SHA256SUMS.txt)
-          if gh release view latest >/dev/null 2>&1; then
-            gh release upload latest release-files/* --clobber
-            gh release edit latest --notes "Auto-built from commit ${{ github.sha }}"
+          if gh release view latest -R "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release upload latest release-files/* --clobber -R "${{ github.repository }}"
+            gh release edit latest --notes "Auto-built from commit ${{ github.sha }}" -R "${{ github.repository }}"
           else
-            gh release create latest release-files/* --title "ZeinLauncher Latest" --notes "Auto-built from commit ${{ github.sha }}"
+            gh release create latest release-files/* --target "${{ github.sha }}" --title "ZeinLauncher Latest" --notes "Auto-built from commit ${{ github.sha }}" -R "${{ github.repository }}"
           fi
