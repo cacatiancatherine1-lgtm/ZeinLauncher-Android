@@ -219,17 +219,22 @@ class LaunchGame {
 
         private fun ensureZeinSkinPack(gameDirPath: java.io.File) {
             runCatching {
-                val skinFile = java.io.File(PathManager.DIR_GAME_HOME, "zein_active_skin.png")
+                val skinFile = java.io.File(com.zein.launcher.utils.path.PathManager.DIR_GAME_HOME, "zein_active_skin.png")
                 if (!skinFile.exists()) return
-                val bytes = skinFile.readBytes()
+                val bytes = java.nio.file.Files.readAllBytes(skinFile.toPath())
                 val packFile = java.io.File(gameDirPath, "resourcepacks/ZeinSkinPack.zip")
                 packFile.parentFile?.mkdirs()
                 java.util.zip.ZipOutputStream(java.io.FileOutputStream(packFile)).use { zos ->
-                    val meta = "{\"pack\":{\"pack_format\":34,\"supported_formats\":[1,999],\"min_format\":1,\"max_format\":999,\"description\":\"ZeinLauncher Active Skin\"}}"
+                    val meta = """{"pack":{"pack_format":34,"supported_formats":[1,999],"min_format":1,"max_format":999,"description":"ZeinLauncher Active Skin"}}"""
                     zos.putNextEntry(java.util.zip.ZipEntry("pack.mcmeta"))
                     zos.write(meta.toByteArray())
                     zos.closeEntry()
-                    listOf("assets/minecraft/textures/entity/steve.png","assets/minecraft/textures/entity/alex.png","assets/minecraft/textures/entity/player/wide/steve.png","assets/minecraft/textures/entity/player/slim/alex.png").forEach { entry ->
+                    listOf(
+                        "assets/minecraft/textures/entity/steve.png",
+                        "assets/minecraft/textures/entity/alex.png",
+                        "assets/minecraft/textures/entity/player/wide/steve.png",
+                        "assets/minecraft/textures/entity/player/slim/alex.png"
+                    ).forEach { entry ->
                         zos.putNextEntry(java.util.zip.ZipEntry(entry))
                         zos.write(bytes)
                         zos.closeEntry()
@@ -237,11 +242,16 @@ class LaunchGame {
                 }
                 val opt = java.io.File(gameDirPath, "options.txt")
                 if (opt.exists()) {
+                    val q = '"'
                     var txt = opt.readText()
                     if (!txt.contains("file/ZeinSkinPack.zip")) {
-                        txt = if (txt.contains("resourcePacks:[\x22vanilla\x22")) txt.replace("resourcePacks:[\x22vanilla\x22", "resourcePacks:[\x22vanilla\x22,\x22file/ZeinSkinPack.zip\x22")
-                        else if (txt.contains("resourcePacks:[")) txt.replace("resourcePacks:[", "resourcePacks:[\x22file/ZeinSkinPack.zip\x22,")
-                        else txt + "\nresourcePacks:[\x22vanilla\x22,\x22file/ZeinSkinPack.zip\x22]\n"
+                        txt = if (txt.contains("resourcePacks:[${q}vanilla${q}")) {
+                            txt.replace("resourcePacks:[${q}vanilla${q}", "resourcePacks:[${q}vanilla${q},${q}file/ZeinSkinPack.zip${q}")
+                        } else if (txt.contains("resourcePacks:[")) {
+                            txt.replace("resourcePacks:[", "resourcePacks:[${q}file/ZeinSkinPack.zip${q},")
+                        } else {
+                            txt + "\nresourcePacks:[${q}vanilla${q},${q}file/ZeinSkinPack.zip${q}]\n"
+                        }
                         opt.writeText(txt)
                     }
                 }

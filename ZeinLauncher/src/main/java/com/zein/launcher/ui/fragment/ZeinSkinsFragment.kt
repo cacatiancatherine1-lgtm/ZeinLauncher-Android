@@ -256,4 +256,8 @@ class ZeinSkinsFragment : FragmentWithAnim(R.layout.fragment_zein_skins) {
     override fun slideIn(animPlayer: AnimPlayer) {
         animPlayer.apply(AnimPlayer.Entry(binding.root, Animations.BounceInDown))
     }
+
+    override fun slideOut(animPlayer: AnimPlayer) {
+        animPlayer.apply(AnimPlayer.Entry(binding.root, Animations.FadeOutRight))
+    }
 }
