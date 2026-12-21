@@ -26,8 +26,11 @@ import com.zein.launcher.feature.version.VersionsManager;
 import com.zein.launcher.task.TaskExecutors;
 import com.zein.launcher.ui.fragment.AboutFragment;
 import com.zein.launcher.ui.fragment.ControlButtonFragment;
+import com.zein.launcher.ui.fragment.CustomBackgroundFragment;
+import com.zein.launcher.ui.fragment.DownloadFragment;
 import com.zein.launcher.ui.fragment.FilesFragment;
 import com.zein.launcher.ui.fragment.FragmentWithAnim;
+import com.zein.launcher.ui.fragment.SettingsFragment;
 import com.zein.launcher.ui.fragment.VersionManagerFragment;
 import com.zein.launcher.ui.fragment.VersionsListFragment;
 import com.zein.launcher.ui.subassembly.account.AccountViewWrapper;
@@ -64,6 +67,18 @@ public class MainMenuFragment extends FragmentWithAnim {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         binding.aboutText.setText(InfoCenter.replaceName(requireActivity(), R.string.about_tab));
         binding.aboutButton.setOnClickListener(v -> ZHTools.swapFragmentWithAnim(this, AboutFragment.class, AboutFragment.TAG, null));
+        binding.navVersionsButton.setOnClickListener(v -> {
+            if (!isTaskRunning()) {
+                ZHTools.swapFragmentWithAnim(this, VersionsListFragment.class, VersionsListFragment.TAG, null);
+            } else {
+                ViewAnimUtils.setViewAnim(binding.navVersionsButton, Animations.Shake);
+                TaskExecutors.runInUIThread(() -> Toast.makeText(requireContext(), R.string.version_manager_task_in_progress, Toast.LENGTH_SHORT).show());
+            }
+        });
+        binding.navStoreButton.setOnClickListener(v -> ZHTools.swapFragmentWithAnim(this, DownloadFragment.class, DownloadFragment.TAG, null));
+        binding.navSettingsButton.setOnClickListener(v -> ZHTools.swapFragmentWithAnim(this, SettingsFragment.class, SettingsFragment.TAG, null));
+        binding.changeBackgroundButton.setOnClickListener(v -> ZHTools.swapFragmentWithAnim(this, CustomBackgroundFragment.class, CustomBackgroundFragment.TAG, null));
+
         binding.customControlButton.setOnClickListener(v -> ZHTools.swapFragmentWithAnim(this, ControlButtonFragment.class, ControlButtonFragment.TAG, null));
         binding.openMainDirButton.setOnClickListener(v -> {
             Bundle bundle = new Bundle();
@@ -105,7 +120,6 @@ public class MainMenuFragment extends FragmentWithAnim {
 
     private void refreshCurrentVersion() {
         Version version = VersionsManager.INSTANCE.getCurrentVersion();
-
         int versionInfoVisibility;
         if (version != null) {
             binding.versionName.setText(version.getVersionName());
