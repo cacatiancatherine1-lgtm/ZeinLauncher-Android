@@ -211,6 +211,144 @@ class LaunchGame {
             Logger.appendToLog("---------\r\n")
         }
 
+        private fun ensureZeinClientMod(activity: AppCompatActivity, minecraftVersion: Version, gameDirPath: java.io.File) {
+            runCatching {
+                val modsDir = java.io.File(gameDirPath, "mods")
+                val mcInfo = minecraftVersion.getVersionInfo()
+                val isFabric = mcInfo?.loaderInfo?.any { it.name.equals("Fabric", ignoreCase = true) } == true || minecraftVersion.getVersionName().contains("fabric", ignoreCase = true)
+                val mcVer = mcInfo?.minecraftVersion ?: Regex("(\\d+\\.\\d+(?:\\.\\d+)?)").find(minecraftVersion.getVersionName())?.groupValues?.get(1) ?: ""
+                val jarName = if (!isFabric) null else when {
+                    mcVer == "1.21" || mcVer == "1.21.1" -> "ZeinClient-1.21.1.jar"
+                    mcVer == "1.21.2" || mcVer == "1.21.3" -> "ZeinClient-1.21.3.jar"
+                    mcVer == "1.21.4" -> "ZeinClient-1.21.4.jar"
+                    mcVer == "1.21.5" -> "ZeinClient-1.21.5.jar"
+                    mcVer == "1.21.6" || mcVer == "1.21.7" || mcVer == "1.21.8" -> "ZeinClient-1.21.8.jar"
+                    mcVer == "1.21.9" || mcVer == "1.21.10" -> "ZeinClient-1.21.10.jar"
+                    mcVer == "1.21.11" -> "ZeinClient-1.21.11.jar"
+                    mcVer == "26.1" || mcVer == "26.1.1" || mcVer == "26.1.2" -> "ZeinClient-26.1.2.jar"
+                    mcVer == "26.2" || mcVer.startsWith("26.2.") -> "ZeinClient-26.2.jar"
+                    mcVer == "26.3" || mcVer.startsWith("26.3.") -> "ZeinClient-26.3.jar"
+                    mcVer == "26.4" || mcVer.startsWith("26.4.") -> "ZeinClient-26.4.1.jar"
+                    else -> null
+                }
+                if (jarName == null) {
+                    if (modsDir.exists()) modsDir.listFiles()?.forEach { f -> if (f.isFile && f.name.startsWith("ZeinClient", ignoreCase = true)) f.delete() }
+                    return
+                }
+                if (!modsDir.exists()) modsDir.mkdirs()
+                modsDir.listFiles()?.forEach { f -> if (f.isFile && f.name.startsWith("ZeinClient", ignoreCase = true) && f.name != jarName) f.delete() }
+                val target = java.io.File(modsDir, jarName)
+                val bytes = activity.assets.open("zeinclient/$jarName").use { it.readBytes() }
+                if (!target.exists() || target.length() != bytes.size.toLong()) { target.writeBytes(bytes); Logger.appendToLog("Info: Restored $jarName") }
+            }.onFailure { e -> Logging.e("ZeinClient", "Failed to restore ZeinClient", e) }
+        }
+        @Throws(Throwable::class)
+        @JvmStatic
+        fun runGame(activity: AppCompatActivity, minecraftVersion: Version, version: JMinecraftVersionList.Version) {
+            if (!Renderers.isCurrentRendererValid()) {
+                Renderers.setCurrentRenderer(activity, AllSettings.renderer.getValue())
+            }
+
+            var account = AccountsManager.currentAccount!!
+            if (minecraftVersion.offlineAccountLogin) {
+                account = MinecraftAccount().apply {
+                    this.username = account.username
+                    this.accountType = AccountType.LOCAL.type
+                }
+            }
+
+            val customArgs = minecraftVersion.getJavaArgs().takeIf { it.isNotBlank() } ?: ""
+
+            val javaRuntime = getRuntime(activity, minecraftVersion, version.javaVersion?.majorVersion ?: 8)
+
+            printLauncherInfo(
+                minecraftVersion,
+                customArgs.takeIf { it.isNotBlank() } ?: "NONE",
+                javaRuntime,
+                account
+            )
+
+            minecraftVersion.modCheckResult?.let { modCheckResult ->
+                if (modCheckResult.hasTouchController) {
+                    Logger.appendToLog("Mod Perception: TouchController Mod found, attempting to automatically enable control proxy!")
+                    ControllerProxy.startProxy(activity)
+                    AllStaticSettings.useControllerProxy = true
+                }
+
+                if (modCheckResult.hasSodiumOrEmbeddium) {
+                    Logger.appendToLog("Mod Perception: Sodium or Embeddium Mod found, attempting to load the disable warning tool later!")
+                }
+            }
+
+            JREUtils.redirectAndPrintJRELog()
+
+            launch(activity, account, minecraftVersion, javaRuntime, customArgs)
+
+            //Note that we actually stall in the above function, even if the game crashes. But let's be safe.
+            GameService.setActive(false)
+        }
+
+        private fun getRuntime(activity: Activity, version: Version, targetJavaVersion: Int): String {
+            val versionRuntime = version.getJavaDir()
+                .takeIf { it.isNotEmpty() && it.startsWith(Tools.LAUNCHERPROFILES_RTPREFIX) }
+                ?.removePrefix(Tools.LAUNCHERPROFILES_RTPREFIX)
+                ?: ""
+
+            if (versionRuntime.isNotEmpty()) return versionRuntime
+
+            //如果版本未选择Java环境，则自动选择合适的环境
+            var runtime = AllSettings.defaultRuntime.getValue()
+            val pickedRuntime = MultiRTUtils.read(runtime)
+            if (pickedRuntime.javaVersion == 0 || pickedRuntime.javaVersion < targetJavaVersion) {
+                runtime = MultiRTUtils.getNearestJreName(targetJavaVersion) ?: run {
+                    activity.runOnUiThread {
+                        Toast.makeText(activity, activity.getString(R.string.game_autopick_runtime_failed), Toast.LENGTH_SHORT).show()
+                    }
+                    return runtime
+                }
+            }
+            return runtime
+        }
+
+        private fun printLauncherInfo(
+            minecraftVersion: Version,
+            javaArguments: String,
+            javaRuntime: String,
+            account: MinecraftAccount
+        ) {
+            var mcInfo = minecraftVersion.getVersionName()
+            minecraftVersion.getVersionInfo()?.let { info ->
+                mcInfo = info.getInfoString()
+            }
+
+            Logger.appendToLog("--------- Start launching the game")
+            Logger.appendToLog("Info: Launcher version: ${ZHTools.getVersionName()} (${ZHTools.getVersionCode()})")
+            Logger.appendToLog("Info: Architecture: ${Architecture.archAsString(Tools.DEVICE_ARCHITECTURE)}")
+            Logger.appendToLog("Info: Device model: ${StringUtils.insertSpace(Build.MANUFACTURER, Build.MODEL)}")
+            Logger.appendToLog("Info: API version: ${Build.VERSION.SDK_INT}")
+            Logger.appendToLog("Info: Renderer: ${Renderers.getCurrentRenderer().getRendererName()}")
+            Logger.appendToLog("Info: Selected Minecraft version: ${minecraftVersion.getVersionName()}")
+            Logger.appendToLog("Info: Minecraft Info: $mcInfo")
+            Logger.appendToLog("Info: Game Path: ${minecraftVersion.getGameDir().absolutePath} (Isolation: ${minecraftVersion.isIsolation()})")
+            Logger.appendToLog("Info: Custom Java arguments: $javaArguments")
+            Logger.appendToLog("Info: Java Runtime: $javaRuntime")
+            Logger.appendToLog("Info: Account: ${account.username} (${account.accountType})")
+            Logger.appendToLog("---------\r\n")
+        }
+
+        private fun ensureZeinClientMod(activity: AppCompatActivity, minecraftVersion: Version, gameDirPath: java.io.File) {
+            runCatching {
+                val mcInfo = minecraftVersion.getVersionInfo()
+                val isFabric1211 = (mcInfo?.minecraftVersion == "1.21.1" && mcInfo.loaderInfo?.any { it.name.equals("Fabric", ignoreCase = true) } == true) || (minecraftVersion.getVersionName().contains("fabric", ignoreCase = true) && minecraftVersion.getVersionName().contains("1.21.1"))
+                if (!isFabric1211) return
+                val modsDir = java.io.File(gameDirPath, "mods"); if (!modsDir.exists()) modsDir.mkdirs()
+                val disabled = java.io.File(modsDir, "ZeinClient.jar.disabled"); if (disabled.exists()) disabled.delete()
+                val target = java.io.File(modsDir, "ZeinClient.jar")
+                val bytes = activity.assets.open("ZeinClient.jar").use { it.readBytes() }
+                if (!target.exists() || target.length() != bytes.size.toLong()) { target.writeBytes(bytes); Logger.appendToLog("Info: ZeinClient.jar restored") }
+            }.onFailure { e -> Logging.e("ZeinClient", "Failed to restore ZeinClient.jar", e) }
+        }
+
         @Throws(Throwable::class)
         @JvmStatic
         private fun launch(
@@ -226,6 +364,7 @@ class LaunchGame {
 
             val versionInfo = Tools.getVersionInfo(minecraftVersion)
             val gameDirPath = minecraftVersion.getGameDir()
+            ensureZeinClientMod(activity, minecraftVersion, gameDirPath)
 
             //预处理
             Tools.disableSplash(gameDirPath)
