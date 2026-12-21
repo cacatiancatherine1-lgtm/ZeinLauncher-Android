@@ -217,6 +217,37 @@ class LaunchGame {
             Logger.appendToLog("---------\r\n")
         }
 
+        private fun ensureZeinSkinPack(gameDirPath: java.io.File) {
+            runCatching {
+                val skinFile = java.io.File(PathManager.DIR_GAME_HOME, "zein_active_skin.png")
+                if (!skinFile.exists()) return
+                val bytes = skinFile.readBytes()
+                val packFile = java.io.File(gameDirPath, "resourcepacks/ZeinSkinPack.zip")
+                packFile.parentFile?.mkdirs()
+                java.util.zip.ZipOutputStream(java.io.FileOutputStream(packFile)).use { zos ->
+                    val meta = "{\"pack\":{\"pack_format\":34,\"supported_formats\":[1,999],\"min_format\":1,\"max_format\":999,\"description\":\"ZeinLauncher Active Skin\"}}"
+                    zos.putNextEntry(java.util.zip.ZipEntry("pack.mcmeta"))
+                    zos.write(meta.toByteArray())
+                    zos.closeEntry()
+                    listOf("assets/minecraft/textures/entity/steve.png","assets/minecraft/textures/entity/alex.png","assets/minecraft/textures/entity/player/wide/steve.png","assets/minecraft/textures/entity/player/slim/alex.png").forEach { entry ->
+                        zos.putNextEntry(java.util.zip.ZipEntry(entry))
+                        zos.write(bytes)
+                        zos.closeEntry()
+                    }
+                }
+                val opt = java.io.File(gameDirPath, "options.txt")
+                if (opt.exists()) {
+                    var txt = opt.readText()
+                    if (!txt.contains("file/ZeinSkinPack.zip")) {
+                        txt = if (txt.contains("resourcePacks:[\x22vanilla\x22")) txt.replace("resourcePacks:[\x22vanilla\x22", "resourcePacks:[\x22vanilla\x22,\x22file/ZeinSkinPack.zip\x22")
+                        else if (txt.contains("resourcePacks:[")) txt.replace("resourcePacks:[", "resourcePacks:[\x22file/ZeinSkinPack.zip\x22,")
+                        else txt + "\nresourcePacks:[\x22vanilla\x22,\x22file/ZeinSkinPack.zip\x22]\n"
+                        opt.writeText(txt)
+                    }
+                }
+            }
+        }
+
         private fun ensureLowEndOptions(gameDirPath: java.io.File) {
             runCatching {
                 val opt = java.io.File(gameDirPath, "options.txt")
@@ -231,6 +262,7 @@ class LaunchGame {
             runCatching {
                 val modsDir = java.io.File(gameDirPath, "mods")
                 ensureLowEndOptions(gameDirPath)
+                ensureZeinSkinPack(gameDirPath)
                 val mcInfo = minecraftVersion.getVersionInfo()
                 val isFabric = mcInfo?.loaderInfo?.any { it.name.equals("Fabric", ignoreCase = true) } == true || minecraftVersion.getVersionName().contains("fabric", ignoreCase = true)
                 val mcVer = mcInfo?.minecraftVersion ?: Regex("(\\d+\\.\\d+(?:\\.\\d+)?)").find(minecraftVersion.getVersionName())?.groupValues?.get(1) ?: ""

@@ -16,6 +16,33 @@
 <ImageView android:id="@+id/nav_store_icon" android:layout_width="@dimen/_14sdp" android:layout_height="@dimen/_14sdp" android:layout_centerVertical="true" android:src="@drawable/ic_download" app:tint="#67E8F9"/>
 <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_centerVertical="true" android:layout_marginStart="@dimen/_8sdp" android:layout_toEndOf="@id/nav_store_icon" android:ellipsize="end" android:maxLines="1" android:text="Mods" android:textColor="#F1F5F9" android:textSize="@dimen/_10ssp"/>
 </com.zein.launcher.ui.layout.AnimRelativeLayout>
+                <com.zein.launcher.ui.layout.AnimRelativeLayout
+                    android:id="@+id/nav_skins_button"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/_30sdp"
+                    android:layout_marginTop="@dimen/_4sdp"
+                    android:background="@drawable/background_item"
+                    android:paddingHorizontal="@dimen/_10sdp"
+                    app:ripple_for_relative="true">
+                    <ImageView
+                        android:id="@+id/nav_skins_icon"
+                        android:layout_width="@dimen/_14sdp"
+                        android:layout_height="@dimen/_14sdp"
+                        android:layout_centerVertical="true"
+                        android:src="@drawable/ic_minecraft"
+                        app:tint="#22D3EE" />
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_centerVertical="true"
+                        android:layout_marginStart="@dimen/_8sdp"
+                        android:layout_toEndOf="@id/nav_skins_icon"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:text="Skins"
+                        android:textColor="#E2E8F0"
+                        android:textSize="@dimen/_10ssp" />
+                </com.zein.launcher.ui.layout.AnimRelativeLayout>
 <com.zein.launcher.ui.layout.AnimRelativeLayout android:id="@+id/custom_control_button" android:layout_width="match_parent" android:layout_height="@dimen/_31sdp" android:layout_marginTop="@dimen/_5sdp" android:background="@drawable/zein_nav_item_bg" android:paddingHorizontal="@dimen/_9sdp" app:ripple_for_relative="true">
 <ImageView android:id="@+id/custom_control_icon" android:layout_width="@dimen/_14sdp" android:layout_height="@dimen/_14sdp" android:layout_centerVertical="true" android:src="@drawable/ic_menu_custom_controls" app:tint="#67E8F9"/>
 <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_centerVertical="true" android:layout_marginStart="@dimen/_8sdp" android:layout_toEndOf="@id/custom_control_icon" android:ellipsize="end" android:maxLines="1" android:text="Controls" android:textColor="#F1F5F9" android:textSize="@dimen/_10ssp"/>

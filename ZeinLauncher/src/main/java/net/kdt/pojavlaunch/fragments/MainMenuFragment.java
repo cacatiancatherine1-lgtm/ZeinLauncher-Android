@@ -31,6 +31,7 @@ import com.zein.launcher.ui.fragment.DownloadFragment;
 import com.zein.launcher.ui.fragment.FilesFragment;
 import com.zein.launcher.ui.fragment.FragmentWithAnim;
 import com.zein.launcher.ui.fragment.SettingsFragment;
+import com.zein.launcher.ui.fragment.ZeinSkinsFragment;
 import com.zein.launcher.ui.fragment.VersionManagerFragment;
 import com.zein.launcher.ui.fragment.VersionsListFragment;
 import com.zein.launcher.ui.subassembly.account.AccountViewWrapper;
@@ -76,6 +77,7 @@ public class MainMenuFragment extends FragmentWithAnim {
             }
         });
         binding.navStoreButton.setOnClickListener(v -> ZHTools.swapFragmentWithAnim(this, DownloadFragment.class, DownloadFragment.TAG, null));
+        binding.navSkinsButton.setOnClickListener(v -> ZHTools.swapFragmentWithAnim(this, ZeinSkinsFragment.class, ZeinSkinsFragment.TAG, null));
         binding.navSettingsButton.setOnClickListener(v -> ZHTools.swapFragmentWithAnim(this, SettingsFragment.class, SettingsFragment.TAG, null));
         binding.changeBackgroundButton.setOnClickListener(v -> ZHTools.swapFragmentWithAnim(this, CustomBackgroundFragment.class, CustomBackgroundFragment.TAG, null));
 

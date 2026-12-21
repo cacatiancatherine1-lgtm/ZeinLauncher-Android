@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/menu_overlay"
+    android:padding="@dimen/_10sdp">
+
+    <LinearLayout
+        android:id="@+id/skin_top_bar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <com.zein.launcher.ui.view.AnimButton
+            android:id="@+id/skin_back_button"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/_28sdp"
+            android:background="@drawable/zein_card_bg"
+            android:paddingHorizontal="@dimen/_10sdp"
+            android:text="Back"
+            android:textColor="#FFFFFF"
+            android:textSize="@dimen/_10ssp"
+            app:backgroundTint="@null" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/_10sdp"
+            android:text="ZEIN SKINS"
+            android:textColor="#22D3EE"
+            android:textSize="@dimen/_13ssp"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/skin_search_input"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/_28sdp"
+            android:layout_marginStart="@dimen/_10sdp"
+            android:layout_weight="1"
+            android:background="@drawable/zein_card_bg"
+            android:hint="Search username (e.g. Notch)"
+            android:imeOptions="actionSearch"
+            android:inputType="text"
+            android:paddingHorizontal="@dimen/_10sdp"
+            android:singleLine="true"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#94A3B8"
+            android:textSize="@dimen/_10ssp" />
+
+        <com.zein.launcher.ui.view.AnimButton
+            android:id="@+id/skin_search_button"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/_28sdp"
+            android:layout_marginStart="@dimen/_6sdp"
+            android:background="@drawable/zein_pill_cyan"
+            android:paddingHorizontal="@dimen/_10sdp"
+            android:text="Load"
+            android:textColor="#FFFFFF"
+            android:textSize="@dimen/_10ssp"
+            app:backgroundTint="@null" />
+
+        <com.zein.launcher.ui.view.AnimButton
+            android:id="@+id/skin_upload_button"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/_28sdp"
+            android:layout_marginStart="@dimen/_6sdp"
+            android:background="@drawable/zein_card_bg"
+            android:paddingHorizontal="@dimen/_10sdp"
+            android:text="Upload .PNG"
+            android:textColor="#22D3EE"
+            android:textSize="@dimen/_10ssp"
+            app:backgroundTint="@null" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/skin_preview_panel"
+        android:layout_width="@dimen/_140sdp"
+        android:layout_height="0dp"
+        android:layout_marginTop="@dimen/_8sdp"
+        android:background="@drawable/zein_card_bg"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="@dimen/_10sdp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/skin_top_bar">
+
+        <ImageView
+            android:id="@+id/skin_preview_avatar"
+            android:layout_width="@dimen/_64sdp"
+            android:layout_height="@dimen/_64sdp"
+            android:scaleType="fitCenter" />
+
+        <ImageView
+            android:id="@+id/skin_preview_full"
+            android:layout_width="@dimen/_64sdp"
+            android:layout_height="@dimen/_64sdp"
+            android:layout_marginTop="@dimen/_6sdp"
+            android:scaleType="fitCenter" />
+
+        <TextView
+            android:id="@+id/skin_selected_name"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/_6sdp"
+            android:gravity="center"
+            android:singleLine="true"
+            android:text="Zein Cyan"
+            android:textColor="#FFFFFF"
+            android:textSize="@dimen/_11ssp"
+            android:textStyle="bold" />
+
+        <com.zein.launcher.ui.view.AnimButton
+            android:id="@+id/skin_equip_button"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/_32sdp"
+            android:layout_marginTop="@dimen/_8sdp"
+            android:background="@drawable/zein_launch_btn_bg"
+            android:text="EQUIP SKIN"
+            android:textColor="#050A14"
+            android:textSize="@dimen/_10ssp"
+            android:textStyle="bold"
+            app:backgroundTint="@null" />
+    </LinearLayout>
+
+    <ScrollView
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_marginStart="@dimen/_8sdp"
+        android:layout_marginTop="@dimen/_8sdp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@+id/skin_preview_panel"
+        app:layout_constraintTop_toBottomOf="@+id/skin_top_bar">
+
+        <LinearLayout
+            android:id="@+id/skin_grid_container"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+    </ScrollView>
+</androidx.constraintlayout.widget.ConstraintLayout>
