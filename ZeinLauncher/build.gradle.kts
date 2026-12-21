@@ -76,7 +76,7 @@ android {
         versionName = launcherVersionName
         multiDexEnabled = true //important
         manifestPlaceholders["launcher_name"] = launcherAPPName
-        buildConfigField("int", "ZEIN_BUILD_NUMBER", "${System.getenv('ZEIN_BUILD_NUMBER')?.toIntOrNull() ?: 0}")
+        buildConfigField("int", "ZEIN_BUILD_NUMBER", (System.getenv("ZEIN_BUILD_NUMBER")?.toIntOrNull() ?: 0).toString())
     }
 
     buildTypes {

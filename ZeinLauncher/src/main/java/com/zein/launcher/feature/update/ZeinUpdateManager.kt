@@ -2,6 +2,9 @@ package com.zein.launcher.feature.update
 
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
 import android.view.View
 import android.widget.ProgressBar
 import android.widget.TextView
@@ -54,10 +57,14 @@ object ZeinUpdateManager {
                         if (manual) postToast(fragment, "ZeinLauncher is up to date")
                         return@Thread
                     }
-                    val (url, size) = when (Tools.DEVICE_ARCHITECTURE) {
+                    var (url, size) = when (Tools.DEVICE_ARCHITECTURE) {
                         Architecture.ARCH_ARM64 -> json.optString("arm64Url") to json.optLong("arm64Size", 0L)
                         Architecture.ARCH_ARM -> json.optString("armUrl") to json.optLong("armSize", 0L)
                         else -> json.optString("allUrl") to json.optLong("allSize", 0L)
+                    }
+                    if (url.isBlank()) {
+                        url = json.optString("allUrl")
+                        size = json.optLong("allSize", 0L)
                     }
                     if (url.isBlank()) return@Thread
                     val info = UpdateInfo(remoteBuild, json.optString("versionName", "Build #$remoteBuild"), json.optString("changelog", "New ZeinLauncher update available."), url, size)
@@ -68,6 +75,7 @@ object ZeinUpdateManager {
             } catch (_: Exception) { if (manual) postToast(fragment, "Update check failed") }
         }.start()
     }
+
     private fun showCard(fragment: Fragment, info: UpdateInfo, card: View, titleView: TextView, subtitleView: TextView, progressBar: ProgressBar, laterBtn: View, changelogBtn: View, updateBtn: TextView) {
         val sizeMb = if (info.fileSize > 0L) String.format(Locale.US, " • %.1f MB", info.fileSize / 1048576.0) else ""
         titleView.text = "Update Ready • ${info.versionName}$sizeMb"
@@ -87,6 +95,7 @@ object ZeinUpdateManager {
             startDownload(fragment, info, subtitleView, progressBar, updateBtn)
         }
     }
+
     private fun startDownload(fragment: Fragment, info: UpdateInfo, subtitleView: TextView, progressBar: ProgressBar, updateBtn: TextView) {
         val appCtx = fragment.context?.applicationContext ?: return
         isDownloading = true
@@ -106,31 +115,66 @@ object ZeinUpdateManager {
                     if (outFile.exists()) outFile.delete()
                     var downloaded = 0L
                     var lastUi = 0L
-                    body.byteStream().use { input -> FileOutputStream(outFile).use { output ->
-                        val buf = ByteArray(16384)
-                        while (true) {
-                            val read = input.read(buf); if (read == -1) break
-                            output.write(buf, 0, read); downloaded += read
-                            val now = System.currentTimeMillis()
-                            if (now - lastUi > 150) { lastUi = now
-                                val pct = if (total > 0) ((downloaded * 100) / total).toInt().coerceIn(0, 100) else 0
-                                val dlMb = downloaded / 1048576.0; val totMb = if (total > 0) total / 1048576.0 else 0.0
-                                fragment.activity?.runOnUiThread { if (fragment.isAdded) { progressBar.progress = pct; subtitleView.text = if (totMb > 0) String.format(Locale.US, "Downloading %s (%.1f / %.1f MB)...", info.versionName, dlMb, totMb) else String.format(Locale.US, "Downloading %.1f MB...", dlMb) } }
+                    body.byteStream().use { input ->
+                        FileOutputStream(outFile).use { output ->
+                            val buf = ByteArray(16384)
+                            while (true) {
+                                val read = input.read(buf); if (read == -1) break
+                                output.write(buf, 0, read); downloaded += read
+                                val now = System.currentTimeMillis()
+                                if (now - lastUi > 150) {
+                                    lastUi = now
+                                    val pct = if (total > 0) ((downloaded * 100) / total).toInt().coerceIn(0, 100) else 0
+                                    val dlMb = downloaded / 1048576.0; val totMb = if (total > 0) total / 1048576.0 else 0.0
+                                    fragment.activity?.runOnUiThread {
+                                        if (fragment.isAdded) {
+                                            progressBar.progress = pct
+                                            subtitleView.text = if (totMb > 0) String.format(Locale.US, "Downloading %s (%.1f / %.1f MB)...", info.versionName, dlMb, totMb) else String.format(Locale.US, "Downloading %.1f MB...", dlMb)
+                                        }
+                                    }
+                                }
                             }
                         }
-                    } }
+                    }
                     readyApkFile = outFile; isDownloading = false
-                    fragment.activity?.runOnUiThread { if (fragment.isAdded) { progressBar.progress = 100; subtitleView.text = "Ready to install ${info.versionName}"; updateBtn.text = "Install Now"; fragment.context?.let { installApk(it, outFile) } } }
+                    fragment.activity?.runOnUiThread {
+                        if (fragment.isAdded) {
+                            progressBar.progress = 100
+                            subtitleView.text = "Ready to install ${info.versionName}"
+                            updateBtn.text = "Install Now"
+                            fragment.context?.let { installApk(it, outFile) }
+                        }
+                    }
                 }
             } catch (e: Exception) {
                 isDownloading = false
-                fragment.activity?.runOnUiThread { if (fragment.isAdded) { progressBar.visibility = View.GONE; updateBtn.text = "Update Now"; subtitleView.text = "Download failed: ${e.message}" } }
+                fragment.activity?.runOnUiThread {
+                    if (fragment.isAdded) {
+                        progressBar.visibility = View.GONE
+                        updateBtn.text = "Update Now"
+                        subtitleView.text = "Download failed: ${e.message}"
+                    }
+                }
             }
         }.start()
     }
+
     private fun installApk(context: Context, apkFile: File) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !context.packageManager.canRequestPackageInstalls()) {
+            Toast.makeText(context, "Allow 'Install unknown apps' for ZeinLauncher, then tap Install Now.", Toast.LENGTH_LONG).show()
+            context.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${context.packageName}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            return
+        }
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.provider", apkFile)
-        context.startActivity(Intent(Intent.ACTION_VIEW).apply { setDataAndType(uri, "application/vnd.android.package-archive"); addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION) })
+        context.startActivity(Intent(Intent.ACTION_VIEW).apply {
+            setDataAndType(uri, "application/vnd.android.package-archive")
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        })
     }
-    private fun postToast(fragment: Fragment, msg: String) { fragment.activity?.runOnUiThread { if (fragment.isAdded) Toast.makeText(fragment.requireContext(), msg, Toast.LENGTH_SHORT).show() } }
+
+    private fun postToast(fragment: Fragment, msg: String) {
+        fragment.activity?.runOnUiThread {
+            if (fragment.isAdded) Toast.makeText(fragment.requireContext(), msg, Toast.LENGTH_SHORT).show()
+        }
+    }
 }
