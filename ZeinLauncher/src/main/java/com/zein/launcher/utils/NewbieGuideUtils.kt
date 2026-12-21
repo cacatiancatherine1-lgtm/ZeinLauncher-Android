@@ -24,24 +24,28 @@ class NewbieGuideUtils {
         init {
             PathManager.FILE_NEWBIE_GUIDE.apply {
                 runCatching {
-                    if (!exists()) createNewFile()
-
-                    val read = Tools.read(this)
-                    val jsonArray = JsonParser.parseString(read).asJsonArray
-                    val tags: MutableList<String> = ArrayList()
-                    for (jsonElement in jsonArray) {
-                        tags.add(jsonElement.asString)
+                    if (!exists()) {
+                        parentFile?.mkdirs()
+                        createNewFile()
+                        writeText("[]")
                     }
-                    if (tags.isNotEmpty()) NEWBIE_TAGS.addAll(tags)
-                }.getOrElse { e ->
-                    e("Newbie Guide Utils", Tools.printToString(e))
+                    val read = Tools.read(this)
+                    if (!read.isNullOrBlank()) {
+                        val parsed = JsonParser.parseString(read)
+                        if (parsed.isJsonArray) {
+                            for (jsonElement in parsed.asJsonArray) {
+                                NEWBIE_TAGS.add(jsonElement.asString)
+                            }
+                        }
+                    }
+                }.getOrElse { ex ->
+                    e("Newbie Guide Utils", Tools.printToString(ex))
                 }
             }
         }
 
         @JvmStatic
         fun showOnlyOne(tag: String): Boolean {
-            println(tag)
             if (!NEWBIE_TAGS.contains(tag)) {
                 NEWBIE_TAGS.add(tag)
                 saveTags()
@@ -52,16 +56,10 @@ class NewbieGuideUtils {
 
         private fun saveTags() {
             val jsonArray = JsonArray()
-            for (tag in NEWBIE_TAGS) {
-                println(tag)
-                jsonArray.add(tag)
-            }
+            for (tag in NEWBIE_TAGS) jsonArray.add(tag)
             runCatching {
-                FileWriter(PathManager.FILE_NEWBIE_GUIDE).use { fileWriter ->
-                    println(jsonArray)
-                    Gson().toJson(jsonArray, fileWriter)
-                }
-            }.getOrElse { e -> e("Write Newbie Guide Tags", Tools.printToString(e)) }
+                FileWriter(PathManager.FILE_NEWBIE_GUIDE).use { Gson().toJson(jsonArray, it) }
+            }.getOrElse { ex -> e("Write Newbie Guide Tags", Tools.printToString(ex)) }
         }
 
         @JvmStatic

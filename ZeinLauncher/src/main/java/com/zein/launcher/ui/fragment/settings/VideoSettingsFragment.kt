@@ -2,97 +2,30 @@ package com.zein.launcher.ui.fragment.settings
 
 import android.content.res.Configuration
 import android.content.res.Resources
-import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.activity.result.ActivityResultLauncher
 import com.movtery.anim.AnimPlayer
 import com.movtery.anim.animations.Animations
 import com.zein.launcher.R
 import com.zein.launcher.databinding.SettingsFragmentVideoBinding
 import com.zein.launcher.event.single.LauncherIgnoreNotchEvent
-import com.zein.launcher.feature.log.Logging
 import com.zein.launcher.plugins.driver.DriverPluginManager
-import com.zein.launcher.plugins.renderer.RendererPluginManager
 import com.zein.launcher.renderer.Renderers
 import com.zein.launcher.setting.AllSettings
 import com.zein.launcher.setting.AllStaticSettings
-import com.zein.launcher.task.Task
-import com.zein.launcher.task.TaskExecutors
-import com.zein.launcher.ui.dialog.LocalRendererPluginDialog
-import com.zein.launcher.ui.dialog.TipDialog
-import com.zein.launcher.ui.fragment.settings.wrapper.BaseSettingsWrapper
 import com.zein.launcher.ui.fragment.settings.wrapper.ListSettingsWrapper
 import com.zein.launcher.ui.fragment.settings.wrapper.SeekBarSettingsWrapper
 import com.zein.launcher.ui.fragment.settings.wrapper.SwitchSettingsWrapper
 import com.zein.launcher.utils.ZHTools
-import com.zein.launcher.utils.file.FileTools
-import com.zein.launcher.utils.path.PathManager
 import com.zein.launcher.utils.path.UrlManager
 import net.kdt.pojavlaunch.Tools
-import net.kdt.pojavlaunch.contracts.OpenDocumentWithExtension
-import org.apache.commons.io.FileUtils
 import org.greenrobot.eventbus.EventBus
-import java.io.File
 
 class VideoSettingsFragment : AbstractSettingsFragment(R.layout.settings_fragment_video, SettingCategory.VIDEO) {
     private lateinit var binding: SettingsFragmentVideoBinding
-    private lateinit var openDocumentLauncher: ActivityResultLauncher<Any>
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        openDocumentLauncher = registerForActivityResult(OpenDocumentWithExtension("zip", true)) { uris: List<Uri>? ->
-            uris?.let { uriList ->
-                val dialog = ZHTools.showTaskRunningDialog(requireActivity())
-                Task.runTask {
-                    val pluginFiles = mutableListOf<File>()
-                    uriList.forEach { uri ->
-                        val file = FileTools.copyFileInBackground(requireActivity(), uri, PathManager.DIR_CACHE.absolutePath)
-                        pluginFiles.add(file)
-                    }
-                    pluginFiles.takeIf { it.isNotEmpty() }
-                }.beforeStart(TaskExecutors.getAndroidUI()) {
-                    dialog.show()
-                }.ended { pluginFiles ->
-                    pluginFiles?.let { files ->
-                        var requiresRestart = false
-                        files.forEach { pluginFile ->
-                            val info = if (RendererPluginManager.importLocalRendererPlugin(pluginFile)) {
-                                requiresRestart = true
-                                "The renderer plugin has been successfully imported!"
-                            } else {
-                                "The renderer plugin import failed!"
-                            }
-                            Logging.i("VideoSettings", info)
-                            FileUtils.deleteQuietly(pluginFile)
-                        }
-                        TaskExecutors.runInUIThread {
-                            if (requiresRestart) {
-                                TipDialog.Builder(requireActivity())
-                                    .setTitle(R.string.generic_warning)
-                                    .setMessage(R.string.setting_renderer_local_import_restart)
-                                    .setWarning()
-                                    .setConfirmClickListener { ZHTools.killProcess() }
-                                    .showDialog()
-                            } else {
-                                TipDialog.Builder(requireActivity())
-                                    .setTitle(R.string.generic_tip)
-                                    .setMessage(R.string.setting_renderer_local_import_failed)
-                                    .showDialog()
-                            }
-                        }
-                    }
-                }.onThrowable { e ->
-                    Tools.showErrorRemote(e)
-                }.finallyTask(TaskExecutors.getAndroidUI()) {
-                    dialog.dismiss()
-                }.execute()
-            }
-        }
-    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -118,19 +51,6 @@ class VideoSettingsFragment : AbstractSettingsFragment(R.layout.settings_fragmen
         )
 
         binding.rendererDownload.setOnClickListener { ZHTools.openLink(context, UrlManager.URL_FCL_RENDERER_PLUGIN) }
-
-        BaseSettingsWrapper(
-            context,
-            binding.rendererLocalImportLayout
-        ) {
-            openDocumentLauncher.launch("zip")
-        }
-
-        binding.rendererLocalImportManage.setOnClickListener {
-            if (RendererPluginManager.getAllLocalRendererList().isNotEmpty()) {
-                LocalRendererPluginDialog(requireActivity()).show()
-            }
-        }
 
         val driverNames = DriverPluginManager.getDriverNameList().toTypedArray()
         ListSettingsWrapper(
@@ -180,76 +100,19 @@ class VideoSettingsFragment : AbstractSettingsFragment(R.layout.settings_fragmen
             changeResolutionRatioPreview(progress)
         }
 
-        SwitchSettingsWrapper(
-            context,
-            AllSettings.sustainedPerformance,
-            binding.sustainedPerformanceLayout,
-            binding.sustainedPerformance
-        )
-
-        SwitchSettingsWrapper(
-            context,
-            AllSettings.alternateSurface,
-            binding.alternateSurfaceLayout,
-            binding.alternateSurface
-        )
-
-        SwitchSettingsWrapper(
-            context,
-            AllSettings.forceVsync,
-            binding.forceVsyncLayout,
-            binding.forceVsync
-        )
-
-        SwitchSettingsWrapper(
-            context,
-            AllSettings.vsyncInZink,
-            binding.vsyncInZinkLayout,
-            binding.vsyncInZink
-        )
-
-        val zinkPreferSystemDriver = SwitchSettingsWrapper(
-            context,
-            AllSettings.zinkPreferSystemDriver,
-            binding.zinkPreferSystemDriverLayout,
-            binding.zinkPreferSystemDriver
-        )
-        if (!Tools.checkVulkanSupport(context.packageManager)) {
-            zinkPreferSystemDriver.setGone()
-        } else {
-            zinkPreferSystemDriver.setOnCheckedChangeListener { buttonView, isChecked, listener ->
-                if (isChecked and ZHTools.isAdrenoGPU()) {
-                    TipDialog.Builder(requireActivity())
-                        .setTitle(R.string.generic_warning)
-                        .setMessage(R.string.setting_zink_driver_adreno)
-                        .setWarning()
-                        .setCancelable(false)
-                        .setConfirmClickListener { listener.onSave() }
-                        .setCancelClickListener { buttonView.isChecked = false }
-                        .showDialog()
-                } else {
-                    listener.onSave()
-                }
-            }
-        }
+        // Itago lahat ng crash-prone / experimental video toggles
+        binding.rendererLocalImportLayout.visibility = View.GONE
+        binding.sustainedPerformanceLayout.visibility = View.GONE
+        binding.alternateSurfaceLayout.visibility = View.GONE
+        binding.forceVsyncLayout.visibility = View.GONE
+        binding.vsyncInZinkLayout.visibility = View.GONE
+        binding.zinkPreferSystemDriverLayout.visibility = View.GONE
 
         changeResolutionRatioPreview(AllSettings.resolutionRatio.getValue())
-        computeVisibility()
     }
 
     private fun changeResolutionRatioPreview(progress: Int) {
         binding.resolutionRatioPreview.text = getResolutionRatioPreview(resources, progress)
-    }
-
-    override fun onChange() {
-        super.onChange()
-        computeVisibility()
-    }
-
-    private fun computeVisibility() {
-        binding.apply {
-            binding.forceVsyncLayout.visibility = if (AllSettings.alternateSurface.getValue()) View.VISIBLE else View.GONE
-        }
     }
 
     override fun slideIn(animPlayer: AnimPlayer) {

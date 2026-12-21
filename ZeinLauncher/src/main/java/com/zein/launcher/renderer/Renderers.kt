@@ -7,12 +7,10 @@ import com.zein.launcher.renderer.renderers.GL4ESRenderer
 import com.zein.launcher.renderer.renderers.PanfrostRenderer
 import com.zein.launcher.renderer.renderers.VirGLRenderer
 import com.zein.launcher.renderer.renderers.VulkanZinkRenderer
+import com.zein.launcher.utils.ZHTools
 import net.kdt.pojavlaunch.Architecture
 import net.kdt.pojavlaunch.Tools
 
-/**
- * 启动器所有渲染器总管理者，启动器内置的渲染器与渲染器插件加载的渲染器，都会加载到这里
- */
 object Renderers {
     private val renderers: MutableList<RendererInterface> = mutableListOf()
     private var compatibleRenderers: Pair<RenderersList, MutableList<RendererInterface>>? = null
@@ -22,13 +20,11 @@ object Renderers {
     fun init(reset: Boolean = false) {
         if (isInitialized && !reset) return
         isInitialized = true
-
         if (reset) {
             renderers.clear()
             compatibleRenderers = null
             currentRenderer = null
         }
-
         addRenderers(
             GL4ESRenderer(),
             VulkanZinkRenderer(),
@@ -38,20 +34,22 @@ object Renderers {
         )
     }
 
-    /**
-     * 获取兼容当前设备的所有渲染器
-     */
     fun getCompatibleRenderers(context: Context): Pair<RenderersList, List<RendererInterface>> = compatibleRenderers ?: run {
         val deviceHasVulkan = Tools.checkVulkanSupport(context.packageManager)
-        // Currently, only 32-bit x86 does not have the Zink binary
         val deviceHasZinkBinary = !(Architecture.is32BitsDevice() && Architecture.isx86Device())
+        val isAdreno = ZHTools.isAdrenoGPU()
 
         val compatibleRenderers1: MutableList<RendererInterface> = mutableListOf()
         renderers.forEach { renderer ->
-            if (renderer.getRendererId().contains("vulkan") && !deviceHasVulkan) return@forEach
-            if (renderer.getRendererId().contains("zink") && !deviceHasZinkBinary) return@forEach
+            val rid = renderer.getRendererId()
+            if (rid.contains("vulkan") && !deviceHasVulkan) return@forEach
+            if (rid.contains("zink") && !deviceHasZinkBinary) return@forEach
+            if (rid.contains("virgl")) return@forEach
+            if (rid.contains("panfrost") && isAdreno) return@forEach
+            if (rid.contains("freedreno") && !isAdreno) return@forEach
             compatibleRenderers1.add(renderer)
         }
+        if (compatibleRenderers1.isEmpty()) compatibleRenderers1.addAll(renderers)
 
         val rendererIdentifiers: MutableList<String> = mutableListOf()
         val rendererNames: MutableList<String> = mutableListOf()
@@ -65,24 +63,15 @@ object Renderers {
         rendererPair
     }
 
-    /**
-     * 加入一些渲染器
-     */
     @JvmStatic
     fun addRenderers(vararg renderers: RendererInterface) {
-        renderers.forEach { renderer ->
-            addRenderer(renderer)
-        }
+        renderers.forEach { addRenderer(it) }
     }
 
-    /**
-     * 加入单个渲染器
-     */
     @JvmStatic
     fun addRenderer(renderer: RendererInterface): Boolean {
         return if (this.renderers.any { it.getUniqueIdentifier() == renderer.getUniqueIdentifier() }) {
-            Logging.w("Renderers", "The unique identifier of this renderer (${renderer.getRendererName()} - ${renderer.getUniqueIdentifier()}) conflicts with an already loaded renderer. " +
-                    "Normally, this shouldn't happen. You deliberately caused this conflict, didn't you, user?")
+            Logging.w("Renderers", "Duplicate renderer: ${renderer.getRendererName()}")
             false
         } else {
             this.renderers.add(renderer)
@@ -91,34 +80,45 @@ object Renderers {
         }
     }
 
-    /**
-     * 设置当前的渲染器
-     * @param context 用于初始化适配当前设备的渲染器
-     * @param uniqueIdentifier 渲染器的唯一标识符，用于找到当前想要设置的渲染器
-     * @param retryToFirstOnFailure 如果未找到匹配的渲染器，是否跳回渲染器列表的首个渲染器
-     */
     fun setCurrentRenderer(context: Context, uniqueIdentifier: String, retryToFirstOnFailure: Boolean = true) {
         if (!isInitialized) throw IllegalStateException("Uninitialized renderer!")
-        val compatibleRenderers = getCompatibleRenderers(context).second
-        currentRenderer = compatibleRenderers.find { it.getUniqueIdentifier() == uniqueIdentifier } ?: run {
-            if (retryToFirstOnFailure) {
-                val renderer = compatibleRenderers[0]
-                Logging.w("Renderers", "Incompatible renderer $uniqueIdentifier will be replaced with ${renderer.getUniqueIdentifier()} (${renderer.getRendererName()})")
-                renderer
-            } else null
+        val list = getCompatibleRenderers(context).second
+        currentRenderer = list.find { it.getUniqueIdentifier() == uniqueIdentifier } ?: run {
+            if (retryToFirstOnFailure) list[0] else null
         }
     }
 
-    /**
-     * 获取当前的渲染器
-     */
+    fun selectSafeRendererForVersion(context: Context, mcVersion: String?, preferredId: String) {
+        if (!isInitialized) throw IllegalStateException("Uninitialized renderer!")
+        val list = getCompatibleRenderers(context).second
+        var target = list.find { it.getUniqueIdentifier() == preferredId }
+        val isLegacyGl4es = target == null ||
+            target.getUniqueIdentifier() == "8b52d82d-8f6d-4d3a-a767-dc93f8b72fc7" ||
+            target.getRendererId().contains("opengles2") ||
+            target.getRendererId().contains("virgl")
+
+        if (isModernGlVersion(mcVersion ?: "") && isLegacyGl4es) {
+            target = list.find { it.getUniqueIdentifier() == "com.fcl.plugin.mobileglues" }
+                ?: list.find { it.getUniqueIdentifier() == "0fa435e2-46df-45c9-906c-b29606aaef00" }
+                ?: list.find { it.getRendererId().contains("freedreno") || it.getRendererId().contains("panfrost") }
+                ?: list.firstOrNull()
+        }
+        currentRenderer = target ?: list.firstOrNull()
+    }
+
+    private fun isModernGlVersion(ver: String): Boolean {
+        val m = Regex("(\\d+)\\.(\\d+)(?:\\.(\\d+))?").find(ver) ?: return false
+        val major = m.groupValues[1].toIntOrNull() ?: return false
+        val minor = m.groupValues[2].toIntOrNull() ?: return false
+        val patch = m.groupValues[3].toIntOrNull() ?: 0
+        if (major >= 26 || major > 1 || minor > 21) return true
+        return minor == 21 && patch >= 5
+    }
+
     fun getCurrentRenderer(): RendererInterface {
         if (!isInitialized) throw IllegalStateException("Uninitialized renderer!")
         return currentRenderer ?: throw IllegalStateException("Current renderer not set")
     }
 
-    /**
-     * 当前是否设置了渲染器
-     */
     fun isCurrentRendererValid(): Boolean = isInitialized && this.currentRenderer != null
 }

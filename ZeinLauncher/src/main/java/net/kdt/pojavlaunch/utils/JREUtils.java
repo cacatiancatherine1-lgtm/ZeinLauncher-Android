@@ -386,8 +386,12 @@ public final class JREUtils {
         userArgs.add("-javaagent:" + LibPath.MIO_LIB_PATCHER.getAbsolutePath());
 
         //Add automatically generated args
-        userArgs.add("-Xms" + AllSettings.getRamAllocation().getValue().getValue() + "M");
-        userArgs.add("-Xmx" + AllSettings.getRamAllocation().getValue().getValue() + "M");
+        int maxRam = AllSettings.getRamAllocation().getValue().getValue();
+        int minRam = Math.min(512, Math.max(256, maxRam / 2));
+        userArgs.add("-Xms" + minRam + "M");
+        userArgs.add("-Xmx" + maxRam + "M");
+        userArgs.add("-XX:+UseG1GC");
+        userArgs.add("-XX:MaxGCPauseMillis=35");
         if (Renderers.INSTANCE.isCurrentRendererValid()) userArgs.add("-Dorg.lwjgl.opengl.libname=" + loadGraphicsLibrary());
 
         // Force LWJGL to use the Freetype library intended for it, instead of using the one

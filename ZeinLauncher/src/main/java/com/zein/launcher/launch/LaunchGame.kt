@@ -128,9 +128,7 @@ class LaunchGame {
         @Throws(Throwable::class)
         @JvmStatic
         fun runGame(activity: AppCompatActivity, minecraftVersion: Version, version: JMinecraftVersionList.Version) {
-            if (!Renderers.isCurrentRendererValid()) {
-                Renderers.setCurrentRenderer(activity, AllSettings.renderer.getValue())
-            }
+            Renderers.selectSafeRendererForVersion(activity, version.id, AllSettings.renderer.getValue())
 
             var account = AccountsManager.currentAccount!!
             if (minecraftVersion.offlineAccountLogin) {
@@ -219,9 +217,20 @@ class LaunchGame {
             Logger.appendToLog("---------\r\n")
         }
 
+        private fun ensureLowEndOptions(gameDirPath: java.io.File) {
+            runCatching {
+                val opt = java.io.File(gameDirPath, "options.txt")
+                if (!opt.exists()) {
+                    if (!gameDirPath.exists()) gameDirPath.mkdirs()
+                    opt.writeText("renderDistance:4\nsimulationDistance:4\ngraphicsMode:0\nao:false\nrenderClouds:\"false\"\nparticles:2\nentityShadows:false\nmipmapLevels:0\nenableVsync:false\nmaxFps:60\nbiomeBlendRadius:0\nentityDistanceScaling:0.5\n")
+                }
+            }
+        }
+
         private fun ensureZeinClientMod(activity: AppCompatActivity, minecraftVersion: Version, gameDirPath: java.io.File) {
             runCatching {
                 val modsDir = java.io.File(gameDirPath, "mods")
+                ensureLowEndOptions(gameDirPath)
                 val mcInfo = minecraftVersion.getVersionInfo()
                 val isFabric = mcInfo?.loaderInfo?.any { it.name.equals("Fabric", ignoreCase = true) } == true || minecraftVersion.getVersionName().contains("fabric", ignoreCase = true)
                 val mcVer = mcInfo?.minecraftVersion ?: Regex("(\\d+\\.\\d+(?:\\.\\d+)?)").find(minecraftVersion.getVersionName())?.groupValues?.get(1) ?: ""
