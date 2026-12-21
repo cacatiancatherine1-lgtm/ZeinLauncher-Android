@@ -43,6 +43,7 @@ jobs:
             exit 1
           fi
           ls -lh "$APK"
+          unzip -tq "$APK"
           SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
           ZIPALIGN=$(find "$SDK_DIR/build-tools" -name zipalign 2>/dev/null | sort -V | tail -n 1)
           APKSIGNER=$(find "$SDK_DIR/build-tools" -name apksigner 2>/dev/null | sort -V | tail -n 1)
@@ -56,3 +57,30 @@ jobs:
           path: dist/ZeinLauncher-${{ matrix.arch }}.apk
           archive: false
           if-no-files-found: error
+
+  release:
+    needs: build
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download APKs
+        uses: actions/download-artifact@v8
+        with:
+          path: raw-artifacts
+
+      - name: Publish to GitHub Release (latest)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p release-files
+          find raw-artifacts -type f -name '*.apk' -exec cp {} release-files/ \;
+          ls -lh release-files/
+          (cd release-files && sha256sum *.apk > SHA256SUMS.txt)
+          if gh release view latest >/dev/null 2>&1; then
+            gh release upload latest release-files/* --clobber
+            gh release edit latest --notes "Auto-built from commit ${{ github.sha }}"
+          else
+            gh release create latest release-files/* --title "ZeinLauncher Latest" --notes "Auto-built from commit ${{ github.sha }}"
+          fi
