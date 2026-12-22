@@ -181,8 +181,8 @@
 
     <com.zein.launcher.ui.view.ZeinHomeSkinView
         android:id="@+id/zein_home_skin"
-        android:layout_width="112dp"
-        android:layout_height="152dp"
+        android:layout_width="134dp"
+        android:layout_height="184dp"
         android:layout_marginEnd="14dp"
         android:layout_marginBottom="4dp"
         app:layout_constraintBottom_toTopOf="@+id/play_buttons_layout"

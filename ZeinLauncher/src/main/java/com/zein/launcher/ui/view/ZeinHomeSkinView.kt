@@ -25,9 +25,8 @@ class ZeinHomeSkinView @JvmOverloads constructor(
 
     private var name = "Player"
     private var skinBmp: Bitmap? = null
-    private var grassBmp: Bitmap? = null
     private var loadedUuid: String? = null
-    private var yaw = -0.38f
+    private var yaw = -0.34f
     private var downX = 0f
     private var moved = false
     private var t = 0f
@@ -62,7 +61,6 @@ class ZeinHomeSkinView @JvmOverloads constructor(
             }
             skinBmp = normalizeSkin(raw)
         }
-        if (grassBmp == null) grassBmp = buildGrassTile()
     }
 
     private fun normalizeSkin(src: Bitmap?): Bitmap? {
@@ -88,19 +86,6 @@ class ZeinHomeSkinView @JvmOverloads constructor(
             c.drawRect(16 * sc, 52 * sc, 32 * sc, 64 * sc, pt)
         }
         return out
-    }
-
-    private fun buildGrassTile(): Bitmap {
-        val b = Bitmap.createBitmap(32, 16, Bitmap.Config.ARGB_8888)
-        for (y in 0 until 16) for (x in 0 until 16) {
-            val n = ((x * 31 + y * 17) % 5)
-            val g = intArrayOf(0xFF4C8C3A.toInt(), 0xFF599B42.toInt(), 0xFF63A84B.toInt(), 0xFF437E32.toInt(), 0xFF559440.toInt())[n]
-            b.setPixel(x, y, g)
-            val isGrassEdge = y < 3 || (y == 3 && (x + n) % 2 == 0)
-            val d = intArrayOf(0xFF7A5337.toInt(), 0xFF6A462D.toInt(), 0xFF885D3E.toInt(), 0xFF5E3E28.toInt(), 0xFF734D32.toInt())[n]
-            b.setPixel(x + 16, y, if (isGrassEdge) g else d)
-        }
-        return b
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
@@ -134,11 +119,11 @@ class ZeinHomeSkinView @JvmOverloads constructor(
     private fun addBox(
         faces: MutableList<Face>,
         bmp: Bitmap,
-        cx: Float, cy: Float, cz: Float,
         bx: Float, by: Float, bz: Float,
         bw: Float, bh: Float, bd: Float,
         uvFront: Rect, uvBack: Rect, uvLeft: Rect, uvRight: Rect, uvTop: Rect, uvBottom: Rect,
-        scale: Float, ox: Float, oy: Float
+        scale: Float, ox: Float, oy: Float,
+        zBias: Float = 0f
     ) {
         val hw = bw / 2f; val hh = bh / 2f; val hd = bd / 2f
         val corners = arrayOf(
@@ -152,7 +137,7 @@ class ZeinHomeSkinView @JvmOverloads constructor(
             floatArrayOf(bx - hw, by + hh, bz - hd)
         )
         val cyaw = cos(yaw); val syaw = sin(yaw)
-        val pitch = 0.14f
+        val pitch = 0.08f
         val cp = cos(pitch); val sp = sin(pitch)
         val px = FloatArray(8); val py = FloatArray(8); val pz = FloatArray(8)
         for (i in 0..7) {
@@ -160,16 +145,16 @@ class ZeinHomeSkinView @JvmOverloads constructor(
             val z1 = corners[i][0] * syaw + corners[i][2] * cyaw
             val y2 = corners[i][1] * cp - z1 * sp
             val z2 = corners[i][1] * sp + z1 * cp
-            val persp = 420f / (420f + z2 * scale)
-            px[i] = ox + (cx + x1 * scale * persp)
-            py[i] = oy + (cy + y2 * scale * persp)
+            val persp = 440f / (440f + z2 * scale)
+            px[i] = ox + x1 * scale * persp
+            py[i] = oy + y2 * scale * persp
             pz[i] = z2
         }
 
         fun quad(i0: Int, i1: Int, i2: Int, i3: Int, uv: Rect, shade: Int) {
             val cross = (px[i1] - px[i0]) * (py[i2] - py[i0]) - (py[i1] - py[i0]) * (px[i2] - px[i0])
             if (cross <= 0f) return
-            val avgZ = (pz[i0] + pz[i1] + pz[i2] + pz[i3]) / 4f
+            val avgZ = (pz[i0] + pz[i1] + pz[i2] + pz[i3]) / 4f + zBias
             faces.add(Face(floatArrayOf(px[i0], py[i0], px[i1], py[i1], px[i2], py[i2], px[i3], py[i3]), avgZ, bmp, uv, shade))
         }
         quad(0, 1, 2, 3, uvFront, 0)
@@ -189,41 +174,85 @@ class ZeinHomeSkinView @JvmOverloads constructor(
         val w = width.toFloat(); val h = height.toFloat()
         if (w <= 0f || h <= 0f) return
         if (skinBmp == null) loadFullSkin()
-        val skin = skinBmp ?: return
-        val grass = grassBmp ?: return
+        val s = skinBmp ?: return
 
         t += 0.03f
-        val bob = sin(t) * (h * 0.008f)
-        val unit = (h * 0.023f).coerceAtMost(w * 0.055f)
+        val bob = sin(t) * (h * 0.006f)
+        val unit = (h * 0.0245f).coerceAtMost(w * 0.068f)
         val ox = w * 0.5f
-        val oy = h * 0.56f + bob
+        val oy = h * 0.62f + bob
 
-        textPaint.textSize = (h * 0.072f).coerceIn(18f, 28f)
-        val tw = textPaint.measureText(name) + 22f
-        val ny = (oy - 19f * unit - 28f).coerceAtLeast(4f)
+        // Soft ground shadow sa ilalim ng paa (mukhang nakatayo sa damuhan)
+        val shadowY = oy + 11.4f * unit - bob * 0.4f
+        shadePaint.color = 0x66000000
+        cv.drawOval(ox - 7.5f * unit, shadowY - 2.2f * unit, ox + 7.5f * unit, shadowY + 2.2f * unit, shadePaint)
+
+        // Nametag pill
+        textPaint.textSize = (h * 0.068f).coerceIn(18f, 28f)
+        val tw = textPaint.measureText(name) + 24f
+        val ny = (oy - 21.5f * unit - 32f).coerceAtLeast(4f)
         shadePaint.color = 0xAA060D1A.toInt()
         cv.drawRoundRect(ox - tw / 2f, ny, ox + tw / 2f, ny + 26f, 8f, 8f, shadePaint)
         cv.drawText(name, ox, ny + 18f, textPaint)
 
-        val faces = ArrayList<Face>(48)
-        val gTop = Rect(0, 0, 16, 16)
-        val gSide = Rect(16, 0, 32, 16)
-        addBox(faces, grass, 0f, 0f, 0f, 0f, 15.5f, 0f, 16f, 9f, 16f, gSide, gSide, gSide, gSide, gTop, gSide, unit, ox, oy)
-
-        val s = skin
+        val faces = ArrayList<Face>(96)
         val is64 = s.height >= s.width
-        addBox(faces, s, 0f, 0f, 0f, -2f, 5f, 0f, 4f, 12f, 4f,
+
+        // Right Leg + Outer Pants
+        addBox(faces, s, -2f, 5f, 0f, 4f, 12f, 4f,
             uv(s, 4, 20, 4, 12), uv(s, 12, 20, 4, 12), uv(s, 0, 20, 4, 12), uv(s, 8, 20, 4, 12), uv(s, 4, 16, 4, 4), uv(s, 8, 16, 4, 4), unit, ox, oy)
-        addBox(faces, s, 0f, 0f, 0f, 2f, 5f, 0f, 4f, 12f, 4f,
-            if (is64) uv(s, 20, 52, 4, 12) else uv(s, 4, 20, 4, 12), uv(s, 12, 20, 4, 12), uv(s, 0, 20, 4, 12), uv(s, 8, 20, 4, 12), uv(s, 4, 16, 4, 4), uv(s, 8, 16, 4, 4), unit, ox, oy)
-        addBox(faces, s, 0f, 0f, 0f, 0f, -7f, 0f, 8f, 12f, 4f,
+        if (is64) {
+            addBox(faces, s, -2f, 5f, 0f, 4.45f, 12.45f, 4.45f,
+                uv(s, 4, 36, 4, 12), uv(s, 12, 36, 4, 12), uv(s, 0, 36, 4, 12), uv(s, 8, 36, 4, 12), uv(s, 4, 32, 4, 4), uv(s, 8, 32, 4, 4), unit, ox, oy, -0.05f)
+        }
+
+        // Left Leg + Outer Pants
+        addBox(faces, s, 2f, 5f, 0f, 4f, 12f, 4f,
+            if (is64) uv(s, 20, 52, 4, 12) else uv(s, 4, 20, 4, 12),
+            if (is64) uv(s, 28, 52, 4, 12) else uv(s, 12, 20, 4, 12),
+            if (is64) uv(s, 16, 52, 4, 12) else uv(s, 0, 20, 4, 12),
+            if (is64) uv(s, 24, 52, 4, 12) else uv(s, 8, 20, 4, 12),
+            if (is64) uv(s, 20, 48, 4, 4) else uv(s, 4, 16, 4, 4),
+            if (is64) uv(s, 24, 48, 4, 4) else uv(s, 8, 16, 4, 4), unit, ox, oy)
+        if (is64) {
+            addBox(faces, s, 2f, 5f, 0f, 4.45f, 12.45f, 4.45f,
+                uv(s, 4, 52, 4, 12), uv(s, 12, 52, 4, 12), uv(s, 0, 52, 4, 12), uv(s, 8, 52, 4, 12), uv(s, 4, 48, 4, 4), uv(s, 8, 48, 4, 4), unit, ox, oy, -0.05f)
+        }
+
+        // Torso + Jacket
+        addBox(faces, s, 0f, -7f, 0f, 8f, 12f, 4f,
             uv(s, 20, 20, 8, 12), uv(s, 32, 20, 8, 12), uv(s, 16, 20, 4, 12), uv(s, 28, 20, 4, 12), uv(s, 20, 16, 8, 4), uv(s, 28, 16, 8, 4), unit, ox, oy)
-        addBox(faces, s, 0f, 0f, 0f, -6f, -7f, 0f, 4f, 12f, 4f,
+        if (is64) {
+            addBox(faces, s, 0f, -7f, 0f, 8.55f, 12.55f, 4.55f,
+                uv(s, 20, 36, 8, 12), uv(s, 32, 36, 8, 12), uv(s, 16, 36, 4, 12), uv(s, 28, 36, 4, 12), uv(s, 20, 32, 8, 4), uv(s, 28, 32, 8, 4), unit, ox, oy, -0.05f)
+        }
+
+        // Right Arm + Sleeve
+        addBox(faces, s, -6f, -7f, 0f, 4f, 12f, 4f,
             uv(s, 44, 20, 4, 12), uv(s, 52, 20, 4, 12), uv(s, 40, 20, 4, 12), uv(s, 48, 20, 4, 12), uv(s, 44, 16, 4, 4), uv(s, 48, 16, 4, 4), unit, ox, oy)
-        addBox(faces, s, 0f, 0f, 0f, 6f, -7f, 0f, 4f, 12f, 4f,
-            if (is64) uv(s, 36, 52, 4, 12) else uv(s, 44, 20, 4, 12), uv(s, 52, 20, 4, 12), uv(s, 40, 20, 4, 12), uv(s, 48, 20, 4, 12), uv(s, 44, 16, 4, 4), uv(s, 48, 16, 4, 4), unit, ox, oy)
-        addBox(faces, s, 0f, 0f, 0f, 0f, -17f, 0f, 8f, 8f, 8f,
+        if (is64) {
+            addBox(faces, s, -6f, -7f, 0f, 4.45f, 12.45f, 4.45f,
+                uv(s, 44, 36, 4, 12), uv(s, 52, 36, 4, 12), uv(s, 40, 36, 4, 12), uv(s, 48, 36, 4, 12), uv(s, 44, 32, 4, 4), uv(s, 48, 32, 4, 4), unit, ox, oy, -0.05f)
+        }
+
+        // Left Arm + Sleeve
+        addBox(faces, s, 6f, -7f, 0f, 4f, 12f, 4f,
+            if (is64) uv(s, 36, 52, 4, 12) else uv(s, 44, 20, 4, 12),
+            if (is64) uv(s, 44, 52, 4, 12) else uv(s, 52, 20, 4, 12),
+            if (is64) uv(s, 32, 52, 4, 12) else uv(s, 40, 20, 4, 12),
+            if (is64) uv(s, 40, 52, 4, 12) else uv(s, 48, 20, 4, 12),
+            if (is64) uv(s, 36, 48, 4, 4) else uv(s, 44, 16, 4, 4),
+            if (is64) uv(s, 40, 48, 4, 4) else uv(s, 48, 16, 4, 4), unit, ox, oy)
+        if (is64) {
+            addBox(faces, s, 6f, -7f, 0f, 4.45f, 12.45f, 4.45f,
+                uv(s, 52, 52, 4, 12), uv(s, 60, 52, 4, 12), uv(s, 48, 52, 4, 12), uv(s, 56, 52, 4, 12), uv(s, 52, 48, 4, 4), uv(s, 56, 48, 4, 4), unit, ox, oy, -0.05f)
+        }
+
+        // Head + Hat/Hair Outer Layer
+        addBox(faces, s, 0f, -17f, 0f, 8f, 8f, 8f,
             uv(s, 8, 8, 8, 8), uv(s, 24, 8, 8, 8), uv(s, 0, 8, 8, 8), uv(s, 16, 8, 8, 8), uv(s, 8, 0, 8, 8), uv(s, 16, 0, 8, 8), unit, ox, oy)
+        addBox(faces, s, 0f, -17f, 0f, 8.75f, 8.75f, 8.75f,
+            uv(s, 40, 8, 8, 8), uv(s, 56, 8, 8, 8), uv(s, 32, 8, 8, 8), uv(s, 48, 8, 8, 8), uv(s, 40, 0, 8, 8), uv(s, 48, 0, 8, 8), unit, ox, oy, -0.05f)
 
         faces.sortByDescending { it.z }
         val srcPts = FloatArray(8)
@@ -235,13 +264,14 @@ class ZeinHomeSkinView @JvmOverloads constructor(
             polyMatrix.setPolyToPoly(srcPts, 0, f.pts, 0, 4)
             cv.save()
             cv.concat(polyMatrix)
+            bmpPaint.colorFilter = if (f.shadeAlpha > 0) {
+                val c = 255 - f.shadeAlpha
+                LightingColorFilter(Color.rgb(c, c, c), 0)
+            } else null
             cv.drawBitmap(f.bmp, f.src, RectF(f.src), bmpPaint)
-            if (f.shadeAlpha > 0) {
-                shadePaint.color = Color.argb(f.shadeAlpha, 0, 0, 0)
-                cv.drawRect(f.src, shadePaint)
-            }
             cv.restore()
         }
+        bmpPaint.colorFilter = null
         postInvalidateDelayed(33L)
     }
 }
