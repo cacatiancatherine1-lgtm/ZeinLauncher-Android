@@ -55,7 +55,7 @@ class Zein3dWorldView @JvmOverloads constructor(
         p.shader = LinearGradient(0f, 0f, 0f, h * 0.7f, intArrayOf(0xFF0A1B33.toInt(), 0xFF28557A.toInt(), 0xFFE6B88A.toInt()), floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP)
         cv.drawRect(0f, 0f, w, h, p); p.shader = null
 
-        p.shader = RadialGradient(w * 0.34f, h * 0.28f, w * 0.45f, intArrayOf(0xCCFFF4D2.toInt(), 0x44FFD480.toInt(), 0x00FFD480), null, Shader.TileMode.CLAMP)
+        p.shader = RadialGradient(w * 0.34f, h * 0.28f, w * 0.45f, intArrayOf(0xCCFFF4D2.toInt(), 0x44FFD480.toInt(), 0x00FFD480.toInt()), null, Shader.TileMode.CLAMP)
         cv.drawCircle(w * 0.34f, h * 0.28f, w * 0.45f, p); p.shader = null
 
         val stone = texBlock(0xFF525E6B.toInt(), 0xFF647280.toInt(), 0xFF47525E.toInt())
@@ -111,7 +111,7 @@ class Zein3dWorldView @JvmOverloads constructor(
         drawCube(cv, snow, snow, snow, 620f, 52f, 120f, 20f, 20f, 10f)
 
         // Warm Sunlight Fog
-        p.shader = LinearGradient(0f, h * 0.55f, 0f, h, 0x00050A14, 0x99040811, Shader.TileMode.CLAMP)
+        p.shader = LinearGradient(0f, h * 0.55f, 0f, h, 0x00050A14.toInt(), 0x99040811.toInt(), Shader.TileMode.CLAMP)
         cv.drawRect(0f, h * 0.55f, w, h, p); p.shader = null
         return bmp
     }
