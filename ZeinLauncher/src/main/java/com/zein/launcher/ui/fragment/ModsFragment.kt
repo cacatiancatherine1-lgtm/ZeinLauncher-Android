@@ -91,7 +91,6 @@ class ModsFragment : FragmentWithAnim(R.layout.fragment_mods) {
                         file?.let {
                             if (it.isFile) {
                                 val fileName = it.name
-                                if (fileName.startsWith("ZeinClient", ignoreCase = true) && (fileName.endsWith(".jar", ignoreCase = true) || fileName.endsWith(".jar.disabled", ignoreCase = true))) { Toast.makeText(requireContext(), "ZeinClient.jar is required and locked.", Toast.LENGTH_SHORT).show(); return@onFileSelected }
 
                                 val filesButton = FilesButton()
                                 filesButton.setButtonVisibility(true, true, true, true, true,
@@ -141,11 +140,10 @@ class ModsFragment : FragmentWithAnim(R.layout.fragment_mods) {
                             val selectedFiles: MutableList<File> = ArrayList()
                             itemBeans.forEach(Consumer { value: FileItemBean ->
                                 val file = value.file
-                                file?.apply { if (!(name.startsWith("ZeinClient", ignoreCase = true) && (name.endsWith(".jar", ignoreCase = true) || name.endsWith(".jar.disabled", ignoreCase = true)))) selectedFiles.add(this) }
+                                file?.apply { selectedFiles.add(this) }
                             })
                             selectedFiles
                         }.ended(TaskExecutors.getAndroidUI()) { selectedFiles ->
-                            if (selectedFiles.isNullOrEmpty()) { Toast.makeText(requireContext(), "ZeinClient.jar is required and locked.", Toast.LENGTH_SHORT).show(); closeMultiSelect(); return@ended }
                             val filesButton = FilesButton()
                             filesButton.setButtonVisibility(true, true, false, false, true, true)
                             filesButton.setDialogText(

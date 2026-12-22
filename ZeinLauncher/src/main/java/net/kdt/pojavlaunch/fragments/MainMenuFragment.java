@@ -163,7 +163,10 @@ public class MainMenuFragment extends FragmentWithAnim {
             ActivityManager.MemoryInfo mi = new ActivityManager.MemoryInfo();
             double availGb = 2.0;
             if (am != null) { am.getMemoryInfo(mi); availGb = mi.availMem / (1024.0 * 1024.0 * 1024.0); }
-            String rend = AllSettings.Companion.getRenderer().getValue();
+            Version curVer = VersionsManager.INSTANCE.getCurrentVersion();
+            String verName = curVer != null ? curVer.getVersionName() : "";
+            com.zein.launcher.renderer.Renderers.INSTANCE.selectSafeRendererForVersion(requireContext(), verName, AllSettings.Companion.getRenderer().getValue());
+            String rend = com.zein.launcher.renderer.Renderers.INSTANCE.isCurrentRendererValid() ? com.zein.launcher.renderer.Renderers.INSTANCE.getCurrentRenderer().getRendererName() : AllSettings.Companion.getRenderer().getValue();
             binding.ramRendererInfo.setText(String.format(Locale.US, "● %.1f GB RAM available   Renderer %s", availGb, rend));
         } catch (Throwable ignored) {}
     }

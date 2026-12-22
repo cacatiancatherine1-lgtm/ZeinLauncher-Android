@@ -105,21 +105,22 @@
         android:paddingVertical="8dp"
         app:layout_constraintBottom_toTopOf="@+id/play_layout"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/top_left_bar">
+        app:layout_constraintTop_toBottomOf="@+id/top_left_bar"
+        app:layout_constraintVertical_bias="0.46">
         <LinearLayout android:id="@+id/nav_home_button" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:orientation="vertical" android:paddingVertical="6dp">
-            <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_menu_home" app:tint="#FFFFFF"/>
+            <ImageView android:layout_width="19dp" android:layout_height="19dp" android:src="@drawable/ic_menu_home" app:tint="#FFFFFF"/>
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="Home" android:textColor="#FFFFFF" android:textSize="9sp"/>
         </LinearLayout>
         <LinearLayout android:id="@+id/nav_versions_button" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:orientation="vertical" android:paddingVertical="6dp">
-            <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_profile_saves" app:tint="#FFFFFF"/>
+            <ImageView android:layout_width="19dp" android:layout_height="19dp" android:src="@drawable/ic_zein_version" app:tint="#FFFFFF"/>
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="Version" android:textColor="#E2E8F0" android:textSize="9sp"/>
         </LinearLayout>
         <LinearLayout android:id="@+id/nav_store_button" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:orientation="vertical" android:paddingVertical="6dp">
-            <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_profile_mods" app:tint="#FFFFFF"/>
+            <ImageView android:layout_width="19dp" android:layout_height="19dp" android:src="@drawable/ic_profile_mods" app:tint="#FFFFFF"/>
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="Mods" android:textColor="#E2E8F0" android:textSize="9sp"/>
         </LinearLayout>
         <LinearLayout android:id="@+id/nav_account_button" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:orientation="vertical" android:paddingVertical="6dp">
-            <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_hair" app:tint="#FFFFFF"/>
+            <ImageView android:layout_width="19dp" android:layout_height="19dp" android:src="@drawable/ic_zein_account" app:tint="#FFFFFF"/>
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="Account" android:textColor="#E2E8F0" android:textSize="9sp"/>
         </LinearLayout>
     </LinearLayout>
@@ -133,23 +134,24 @@
         android:gravity="center"
         android:orientation="vertical"
         android:paddingVertical="8dp"
-        app:layout_constraintBottom_toTopOf="@+id/zein_home_skin"
+        app:layout_constraintBottom_toTopOf="@+id/play_buttons_layout"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/top_right_controls">
+        app:layout_constraintTop_toBottomOf="@+id/top_right_controls"
+        app:layout_constraintVertical_bias="0.46">
         <LinearLayout android:id="@+id/open_main_dir_button" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:orientation="vertical" android:paddingVertical="6dp">
-            <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_profile_folder" app:tint="#FFFFFF"/>
+            <ImageView android:layout_width="19dp" android:layout_height="19dp" android:src="@drawable/ic_profile_folder" app:tint="#FFFFFF"/>
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="Hub" android:textColor="#E2E8F0" android:textSize="9sp"/>
         </LinearLayout>
         <LinearLayout android:id="@+id/custom_control_button" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:orientation="vertical" android:paddingVertical="6dp">
-            <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_menu_custom_controls" app:tint="#FFFFFF"/>
+            <ImageView android:layout_width="19dp" android:layout_height="19dp" android:src="@drawable/ic_menu_custom_controls" app:tint="#FFFFFF"/>
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="Controls" android:textColor="#E2E8F0" android:textSize="9sp"/>
         </LinearLayout>
         <LinearLayout android:id="@+id/nav_skins_button" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:orientation="vertical" android:paddingVertical="6dp">
-            <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_hair" app:tint="#FFFFFF"/>
+            <ImageView android:layout_width="19dp" android:layout_height="19dp" android:src="@drawable/ic_zein_skin" app:tint="#FFFFFF"/>
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="Skin" android:textColor="#E2E8F0" android:textSize="9sp"/>
         </LinearLayout>
         <LinearLayout android:id="@+id/nav_settings_button" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:orientation="vertical" android:paddingVertical="6dp">
-            <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_menu_settings" app:tint="#FFFFFF"/>
+            <ImageView android:layout_width="19dp" android:layout_height="19dp" android:src="@drawable/ic_menu_settings" app:tint="#FFFFFF"/>
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="Settings" android:textColor="#E2E8F0" android:textSize="9sp"/>
         </LinearLayout>
     </LinearLayout>
@@ -163,11 +165,11 @@
         android:layout_marginBottom="14dp"
         android:orientation="vertical"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toStartOf="@+id/play_buttons_layout"
+        app:layout_constraintEnd_toStartOf="@+id/zein_home_skin"
         app:layout_constraintStart_toStartOf="parent">
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:letterSpacing="0.14" android:text="ACTIVE INSTANCE" android:textColor="#CBD5E1" android:textSize="10sp" android:textStyle="bold"/>
         <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:gravity="center_vertical" android:orientation="horizontal">
-            <TextView android:id="@+id/version_name" android:layout_width="wrap_content" android:layout_height="wrap_content" android:ellipsize="end" android:maxWidth="230dp" android:maxLines="1" android:shadowColor="#B3000000" android:shadowDx="0" android:shadowDy="2" android:shadowRadius="6" android:text="@string/version_no_versions" android:textColor="#FFFFFF" android:textSize="22sp" android:textStyle="bold"/>
+            <TextView android:id="@+id/version_name" android:layout_width="wrap_content" android:layout_height="wrap_content" android:ellipsize="end" android:maxWidth="220dp" android:maxLines="1" android:shadowColor="#B3000000" android:shadowDy="2" android:shadowRadius="6" android:text="@string/version_no_versions" android:textColor="#FFFFFF" android:textSize="21sp" android:textStyle="bold"/>
             <com.zein.launcher.ui.layout.AnimRelativeLayout android:id="@+id/version" android:layout_width="30dp" android:layout_height="30dp" android:layout_marginStart="8dp" android:background="@drawable/bg_zein_circle_glass" app:ripple_for_relative="true">
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_centerInParent="true" android:text="⌄" android:textColor="#FFFFFF" android:textSize="15sp" android:textStyle="bold"/>
             </com.zein.launcher.ui.layout.AnimRelativeLayout>
@@ -179,12 +181,12 @@
 
     <com.zein.launcher.ui.view.ZeinHomeSkinView
         android:id="@+id/zein_home_skin"
-        android:layout_width="96dp"
-        android:layout_height="132dp"
-        android:layout_marginEnd="30dp"
+        android:layout_width="112dp"
+        android:layout_height="152dp"
+        android:layout_marginEnd="14dp"
         android:layout_marginBottom="4dp"
         app:layout_constraintBottom_toTopOf="@+id/play_buttons_layout"
-        app:layout_constraintEnd_toEndOf="parent"/>
+        app:layout_constraintEnd_toStartOf="@+id/right_dock"/>
 
     <FrameLayout
         android:id="@+id/play_buttons_layout"
@@ -196,7 +198,7 @@
         app:layout_constraintEnd_toEndOf="parent">
         <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/play_button"
-            android:layout_width="138dp"
+            android:layout_width="142dp"
             android:layout_height="44dp"
             android:background="@drawable/bg_zein_play_red"
             android:text="▶  PLAY"

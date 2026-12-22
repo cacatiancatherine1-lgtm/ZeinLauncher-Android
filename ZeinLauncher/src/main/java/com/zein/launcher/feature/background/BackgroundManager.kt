@@ -59,7 +59,7 @@ object BackgroundManager {
         backgroundView: ImageView,
         callback: CallbackDrawableImageViewTarget.Callback? = null
     ) {
-        if (backgroundType == BackgroundType.MAIN_MENU) {
+        if (false) {
             clearBackgroundImage(backgroundView)
             backgroundView.visibility = android.view.View.GONE
             callback?.callback(false)
@@ -90,7 +90,6 @@ object BackgroundManager {
 
     @JvmStatic
     fun hasBackgroundImage(backgroundType: BackgroundType): Boolean {
-        if (backgroundType == BackgroundType.MAIN_MENU) return false
         val pngName = properties[backgroundType.name] as String?
         return pngName != null && pngName != NULL
     }

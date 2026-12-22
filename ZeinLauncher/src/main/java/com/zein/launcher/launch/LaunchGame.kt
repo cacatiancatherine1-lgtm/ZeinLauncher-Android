@@ -270,36 +270,11 @@ class LaunchGame {
 
         private fun ensureZeinClientMod(activity: AppCompatActivity, minecraftVersion: Version, gameDirPath: java.io.File) {
             runCatching {
-                val modsDir = java.io.File(gameDirPath, "mods")
                 ensureLowEndOptions(gameDirPath)
                 ensureZeinSkinPack(gameDirPath)
-                val mcInfo = minecraftVersion.getVersionInfo()
-                val isFabric = mcInfo?.loaderInfo?.any { it.name.equals("Fabric", ignoreCase = true) } == true || minecraftVersion.getVersionName().contains("fabric", ignoreCase = true)
-                val mcVer = mcInfo?.minecraftVersion ?: Regex("(\\d+\\.\\d+(?:\\.\\d+)?)").find(minecraftVersion.getVersionName())?.groupValues?.get(1) ?: ""
-                val jarName = if (!isFabric) null else when {
-                    mcVer == "1.21" || mcVer == "1.21.1" -> "ZeinClient-1.21.1.jar"
-                    mcVer == "1.21.2" || mcVer == "1.21.3" -> "ZeinClient-1.21.3.jar"
-                    mcVer == "1.21.4" -> "ZeinClient-1.21.4.jar"
-                    mcVer == "1.21.5" -> "ZeinClient-1.21.5.jar"
-                    mcVer == "1.21.6" || mcVer == "1.21.7" || mcVer == "1.21.8" -> "ZeinClient-1.21.8.jar"
-                    mcVer == "1.21.9" || mcVer == "1.21.10" -> "ZeinClient-1.21.10.jar"
-                    mcVer == "1.21.11" -> "ZeinClient-1.21.11.jar"
-                    mcVer == "26.1" || mcVer == "26.1.1" || mcVer == "26.1.2" -> "ZeinClient-26.1.2.jar"
-                    mcVer == "26.2" || mcVer.startsWith("26.2.") -> "ZeinClient-26.2.jar"
-                    mcVer == "26.3" || mcVer.startsWith("26.3.") -> "ZeinClient-26.3.jar"
-                    mcVer == "26.4" || mcVer.startsWith("26.4.") -> "ZeinClient-26.4.1.jar"
-                    else -> null
-                }
-                if (jarName == null) {
-                    if (modsDir.exists()) modsDir.listFiles()?.forEach { f -> if (f.isFile && f.name.startsWith("ZeinClient", ignoreCase = true)) f.delete() }
-                    return
-                }
-                if (!modsDir.exists()) modsDir.mkdirs()
-                modsDir.listFiles()?.forEach { f -> if (f.isFile && f.name.startsWith("ZeinClient", ignoreCase = true) && f.name != jarName) f.delete() }
-                val target = java.io.File(modsDir, jarName)
-                val bytes = activity.assets.open("zeinclient/$jarName").use { it.readBytes() }
-                if (!target.exists() || target.length() != bytes.size.toLong()) { target.writeBytes(bytes); Logger.appendToLog("Info: Restored $jarName") }
-            }.onFailure { e -> Logging.e("ZeinClient", "Failed to restore ZeinClient", e) }
+                val modsDir = java.io.File(gameDirPath, "mods")
+                if (modsDir.exists()) modsDir.listFiles()?.forEach { f -> if (f.isFile && f.name.startsWith("ZeinClient", ignoreCase = true)) f.delete() }
+            }.onFailure { e -> Logging.e("ZeinClient", "Cleanup failed", e) }
         }
 
         @Throws(Throwable::class)

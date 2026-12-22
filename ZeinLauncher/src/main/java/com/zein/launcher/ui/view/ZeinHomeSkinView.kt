@@ -3,62 +3,245 @@ package com.zein.launcher.ui.view
 import android.content.Context
 import android.graphics.*
 import android.util.AttributeSet
+import android.view.MotionEvent
 import android.view.View
-import kotlin.math.sin
+import com.zein.launcher.feature.accounts.AccountsManager
+import com.zein.launcher.utils.path.PathManager
+import java.io.File
+import kotlin.math.*
 
 class ZeinHomeSkinView @JvmOverloads constructor(
     c: Context, a: AttributeSet? = null
 ) : View(c, a) {
-    private val p = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val tp = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+
+    private val polyMatrix = Matrix()
+    private val bmpPaint = Paint().apply { isFilterBitmap = false; isAntiAlias = false }
+    private val shadePaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.WHITE
         textAlign = Paint.Align.CENTER
         isFakeBoldText = true
     }
-    private val bp = Paint().apply { isFilterBitmap = false }
+
     private var name = "Player"
-    private var head: Bitmap? = null
+    private var skinBmp: Bitmap? = null
+    private var grassBmp: Bitmap? = null
+    private var loadedUuid: String? = null
+    private var yaw = -0.38f
+    private var downX = 0f
+    private var moved = false
     private var t = 0f
+
+    private data class Face(
+        val pts: FloatArray,
+        val z: Float,
+        val bmp: Bitmap,
+        val src: Rect,
+        val shadeAlpha: Int
+    )
 
     fun setPlayer(n: String?, bmp: Bitmap?) {
         if (!n.isNullOrBlank()) name = n
-        if (bmp != null) head = bmp
+        loadedUuid = null
+        loadFullSkin()
         invalidate()
     }
-    private fun box(cv: Canvas, x: Float, y: Float, w: Float, h: Float, f: Int, s: Int) {
-        p.color = f; cv.drawRect(x, y, x + w, y + h, p)
-        p.color = s; cv.drawRect(x + w, y - w * 0.12f, x + w * 1.18f, y + h - w * 0.12f, p)
+
+    private fun loadFullSkin() {
+        val acc = AccountsManager.currentAccount
+        val uuid = acc?.uniqueUUID ?: "default"
+        if (skinBmp != null && loadedUuid == uuid) return
+        loadedUuid = uuid
+        runCatching {
+            val active = File(PathManager.DIR_GAME_HOME, "zein_active_skin.png")
+            val user = File(PathManager.DIR_USER_SKIN, "$uuid.png")
+            val raw = when {
+                user.exists() -> BitmapFactory.decodeFile(user.absolutePath)
+                active.exists() -> BitmapFactory.decodeFile(active.absolutePath)
+                else -> context.assets.open("steve.png").use { BitmapFactory.decodeStream(it) }
+            }
+            skinBmp = normalizeSkin(raw)
+        }
+        if (grassBmp == null) grassBmp = buildGrassTile()
+    }
+
+    private fun normalizeSkin(src: Bitmap?): Bitmap? {
+        src ?: return null
+        val out = src.copy(Bitmap.Config.ARGB_8888, true)
+        val sc = (out.width / 64f).coerceAtLeast(1f)
+        val tx = (20 * sc).toInt().coerceIn(0, out.width - 1)
+        val ty = (20 * sc).toInt().coerceIn(0, out.height - 1)
+        val p = out.getPixel(tx, ty)
+        val blankBody = Color.alpha(p) == 0 || (Color.red(p) > 240 && Color.green(p) > 240 && Color.blue(p) > 240)
+        if (blankBody) {
+            val c = Canvas(out)
+            val pt = Paint()
+            pt.color = 0xFF0E7490.toInt()
+            c.drawRect(16 * sc, 20 * sc, 40 * sc, 32 * sc, pt)
+            c.drawRect(20 * sc, 16 * sc, 36 * sc, 20 * sc, pt)
+            c.drawRect(40 * sc, 20 * sc, 56 * sc, 32 * sc, pt)
+            c.drawRect(32 * sc, 52 * sc, 48 * sc, 64 * sc, pt)
+            pt.color = 0xFF22D3EE.toInt()
+            c.drawRect(21 * sc, 22 * sc, 27 * sc, 29 * sc, pt)
+            pt.color = 0xFF1E293B.toInt()
+            c.drawRect(0 * sc, 20 * sc, 16 * sc, 32 * sc, pt)
+            c.drawRect(16 * sc, 52 * sc, 32 * sc, 64 * sc, pt)
+        }
+        return out
+    }
+
+    private fun buildGrassTile(): Bitmap {
+        val b = Bitmap.createBitmap(32, 16, Bitmap.Config.ARGB_8888)
+        for (y in 0 until 16) for (x in 0 until 16) {
+            val n = ((x * 31 + y * 17) % 5)
+            val g = intArrayOf(0xFF4C8C3A.toInt(), 0xFF599B42.toInt(), 0xFF63A84B.toInt(), 0xFF437E32.toInt(), 0xFF559440.toInt())[n]
+            b.setPixel(x, y, g)
+            val isGrassEdge = y < 3 || (y == 3 && (x + n) % 2 == 0)
+            val d = intArrayOf(0xFF7A5337.toInt(), 0xFF6A462D.toInt(), 0xFF885D3E.toInt(), 0xFF5E3E28.toInt(), 0xFF734D32.toInt())[n]
+            b.setPixel(x + 16, y, if (isGrassEdge) g else d)
+        }
+        return b
+    }
+
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                downX = event.x; moved = false
+                parent?.requestDisallowInterceptTouchEvent(true)
+                return true
+            }
+            MotionEvent.ACTION_MOVE -> {
+                val dx = event.x - downX
+                if (abs(dx) > 6f) {
+                    moved = true
+                    yaw += dx * 0.012f
+                    downX = event.x
+                    invalidate()
+                }
+                return true
+            }
+            MotionEvent.ACTION_UP -> {
+                parent?.requestDisallowInterceptTouchEvent(false)
+                if (!moved) performClick()
+                return true
+            }
+        }
+        return super.onTouchEvent(event)
+    }
+
+    override fun performClick(): Boolean = super.performClick()
+
+    private fun addBox(
+        faces: MutableList<Face>,
+        bmp: Bitmap,
+        cx: Float, cy: Float, cz: Float,
+        bx: Float, by: Float, bz: Float,
+        bw: Float, bh: Float, bd: Float,
+        uvFront: Rect, uvBack: Rect, uvLeft: Rect, uvRight: Rect, uvTop: Rect, uvBottom: Rect,
+        scale: Float, ox: Float, oy: Float
+    ) {
+        val hw = bw / 2f; val hh = bh / 2f; val hd = bd / 2f
+        val corners = arrayOf(
+            floatArrayOf(bx - hw, by - hh, bz + hd),
+            floatArrayOf(bx + hw, by - hh, bz + hd),
+            floatArrayOf(bx + hw, by + hh, bz + hd),
+            floatArrayOf(bx - hw, by + hh, bz + hd),
+            floatArrayOf(bx - hw, by - hh, bz - hd),
+            floatArrayOf(bx + hw, by - hh, bz - hd),
+            floatArrayOf(bx + hw, by + hh, bz - hd),
+            floatArrayOf(bx - hw, by + hh, bz - hd)
+        )
+        val cyaw = cos(yaw); val syaw = sin(yaw)
+        val pitch = 0.14f
+        val cp = cos(pitch); val sp = sin(pitch)
+        val px = FloatArray(8); val py = FloatArray(8); val pz = FloatArray(8)
+        for (i in 0..7) {
+            val x1 = corners[i][0] * cyaw - corners[i][2] * syaw
+            val z1 = corners[i][0] * syaw + corners[i][2] * cyaw
+            val y2 = corners[i][1] * cp - z1 * sp
+            val z2 = corners[i][1] * sp + z1 * cp
+            val persp = 420f / (420f + z2 * scale)
+            px[i] = ox + (cx + x1 * scale * persp)
+            py[i] = oy + (cy + y2 * scale * persp)
+            pz[i] = z2
+        }
+
+        fun quad(i0: Int, i1: Int, i2: Int, i3: Int, uv: Rect, shade: Int) {
+            val cross = (px[i1] - px[i0]) * (py[i2] - py[i0]) - (py[i1] - py[i0]) * (px[i2] - px[i0])
+            if (cross <= 0f) return
+            val avgZ = (pz[i0] + pz[i1] + pz[i2] + pz[i3]) / 4f
+            faces.add(Face(floatArrayOf(px[i0], py[i0], px[i1], py[i1], px[i2], py[i2], px[i3], py[i3]), avgZ, bmp, uv, shade))
+        }
+        quad(0, 1, 2, 3, uvFront, 0)
+        quad(5, 4, 7, 6, uvBack, 45)
+        quad(4, 0, 3, 7, uvLeft, 55)
+        quad(1, 5, 6, 2, uvRight, 55)
+        quad(4, 5, 1, 0, uvTop, 0)
+        quad(3, 2, 6, 7, uvBottom, 80)
+    }
+
+    private fun uv(skin: Bitmap, x: Int, y: Int, w: Int, h: Int): Rect {
+        val sc = (skin.width / 64f).coerceAtLeast(1f)
+        return Rect((x * sc).toInt(), (y * sc).toInt(), ((x + w) * sc).toInt(), ((y + h) * sc).toInt())
     }
 
     override fun onDraw(cv: Canvas) {
         val w = width.toFloat(); val h = height.toFloat()
         if (w <= 0f || h <= 0f) return
-        t += 0.04f
+        if (skinBmp == null) loadFullSkin()
+        val skin = skinBmp ?: return
+        val grass = grassBmp ?: return
+
+        t += 0.03f
         val bob = sin(t) * (h * 0.008f)
-        val cx = w * 0.47f
-        val u = (h * 0.16f).coerceAtMost(w * 0.34f)
-        tp.textSize = (h * 0.07f).coerceIn(20f, 32f)
-        val tw = tp.measureText(name) + 28f
-        val ny = 8f + bob
-        p.color = 0x88000000.toInt()
-        cv.drawRoundRect(cx - tw / 2f, ny, cx + tw / 2f, ny + 38f, 10f, 10f, p)
-        cv.drawText(name, cx, ny + 28f, tp)
-        val hy = ny + 48f
-        val bmp = head
-        if (bmp != null) {
-            cv.drawBitmap(bmp, null, RectF(cx - u / 2f, hy, cx + u / 2f, hy + u), bp)
-            p.color = 0x33000000
-            cv.drawRect(cx + u / 2f, hy - u * 0.1f, cx + u * 0.68f, hy + u * 0.9f, p)
-        } else {
-            box(cv, cx - u / 2f, hy, u, u, 0xFF93C5FD.toInt(), 0xFF60A5FA.toInt())
+        val unit = (h * 0.023f).coerceAtMost(w * 0.055f)
+        val ox = w * 0.5f
+        val oy = h * 0.56f + bob
+
+        textPaint.textSize = (h * 0.072f).coerceIn(18f, 28f)
+        val tw = textPaint.measureText(name) + 22f
+        val ny = (oy - 19f * unit - 28f).coerceAtLeast(4f)
+        shadePaint.color = 0xAA060D1A.toInt()
+        cv.drawRoundRect(ox - tw / 2f, ny, ox + tw / 2f, ny + 26f, 8f, 8f, shadePaint)
+        cv.drawText(name, ox, ny + 18f, textPaint)
+
+        val faces = ArrayList<Face>(48)
+        val gTop = Rect(0, 0, 16, 16)
+        val gSide = Rect(16, 0, 32, 16)
+        addBox(faces, grass, 0f, 0f, 0f, 0f, 15.5f, 0f, 16f, 9f, 16f, gSide, gSide, gSide, gSide, gTop, gSide, unit, ox, oy)
+
+        val s = skin
+        val is64 = s.height >= s.width
+        addBox(faces, s, 0f, 0f, 0f, -2f, 5f, 0f, 4f, 12f, 4f,
+            uv(s, 4, 20, 4, 12), uv(s, 12, 20, 4, 12), uv(s, 0, 20, 4, 12), uv(s, 8, 20, 4, 12), uv(s, 4, 16, 4, 4), uv(s, 8, 16, 4, 4), unit, ox, oy)
+        addBox(faces, s, 0f, 0f, 0f, 2f, 5f, 0f, 4f, 12f, 4f,
+            if (is64) uv(s, 20, 52, 4, 12) else uv(s, 4, 20, 4, 12), uv(s, 12, 20, 4, 12), uv(s, 0, 20, 4, 12), uv(s, 8, 20, 4, 12), uv(s, 4, 16, 4, 4), uv(s, 8, 16, 4, 4), unit, ox, oy)
+        addBox(faces, s, 0f, 0f, 0f, 0f, -7f, 0f, 8f, 12f, 4f,
+            uv(s, 20, 20, 8, 12), uv(s, 32, 20, 8, 12), uv(s, 16, 20, 4, 12), uv(s, 28, 20, 4, 12), uv(s, 20, 16, 8, 4), uv(s, 28, 16, 8, 4), unit, ox, oy)
+        addBox(faces, s, 0f, 0f, 0f, -6f, -7f, 0f, 4f, 12f, 4f,
+            uv(s, 44, 20, 4, 12), uv(s, 52, 20, 4, 12), uv(s, 40, 20, 4, 12), uv(s, 48, 20, 4, 12), uv(s, 44, 16, 4, 4), uv(s, 48, 16, 4, 4), unit, ox, oy)
+        addBox(faces, s, 0f, 0f, 0f, 6f, -7f, 0f, 4f, 12f, 4f,
+            if (is64) uv(s, 36, 52, 4, 12) else uv(s, 44, 20, 4, 12), uv(s, 52, 20, 4, 12), uv(s, 40, 20, 4, 12), uv(s, 48, 20, 4, 12), uv(s, 44, 16, 4, 4), uv(s, 48, 16, 4, 4), unit, ox, oy)
+        addBox(faces, s, 0f, 0f, 0f, 0f, -17f, 0f, 8f, 8f, 8f,
+            uv(s, 8, 8, 8, 8), uv(s, 24, 8, 8, 8), uv(s, 0, 8, 8, 8), uv(s, 16, 8, 8, 8), uv(s, 8, 0, 8, 8), uv(s, 16, 0, 8, 8), unit, ox, oy)
+
+        faces.sortByDescending { it.z }
+        val srcPts = FloatArray(8)
+        for (f in faces) {
+            srcPts[0] = f.src.left.toFloat(); srcPts[1] = f.src.top.toFloat()
+            srcPts[2] = f.src.right.toFloat(); srcPts[3] = f.src.top.toFloat()
+            srcPts[4] = f.src.right.toFloat(); srcPts[5] = f.src.bottom.toFloat()
+            srcPts[6] = f.src.left.toFloat(); srcPts[7] = f.src.bottom.toFloat()
+            polyMatrix.setPolyToPoly(srcPts, 0, f.pts, 0, 4)
+            cv.save()
+            cv.concat(polyMatrix)
+            cv.drawBitmap(f.bmp, f.src, RectF(f.src), bmpPaint)
+            if (f.shadeAlpha > 0) {
+                shadePaint.color = Color.argb(f.shadeAlpha, 0, 0, 0)
+                cv.drawRect(f.src, shadePaint)
+            }
+            cv.restore()
         }
-        val by = hy + u
-        box(cv, cx - u * 0.5f, by, u, u * 1.45f, 0xFFF8FAFC.toInt(), 0xFFCBD5E1.toInt())
-        box(cv, cx - u * 0.98f, by, u * 0.46f, u * 1.4f, 0xFFF1F5F9.toInt(), 0xFFCBD5E1.toInt())
-        box(cv, cx + u * 0.52f, by, u * 0.46f, u * 1.4f, 0xFFE2E8F0.toInt(), 0xFF94A3B8.toInt())
-        val ly = by + u * 1.46f
-        box(cv, cx - u * 0.48f, ly, u * 0.46f, u * 1.35f, 0xFFF1F5F9.toInt(), 0xFFCBD5E1.toInt())
-        box(cv, cx + u * 0.02f, ly, u * 0.46f, u * 1.35f, 0xFFE2E8F0.toInt(), 0xFF94A3B8.toInt())
-        postInvalidateOnAnimation()
+        postInvalidateDelayed(33L)
     }
 }

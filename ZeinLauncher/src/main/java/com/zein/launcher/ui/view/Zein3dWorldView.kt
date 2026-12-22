@@ -4,86 +4,145 @@ import android.content.Context
 import android.graphics.*
 import android.util.AttributeSet
 import android.view.View
-import kotlin.math.cos
 import kotlin.math.sin
 
 class Zein3dWorldView @JvmOverloads constructor(
     c: Context, a: AttributeSet? = null
 ) : View(c, a) {
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val pxPaint = Paint().apply { isFilterBitmap = false }
+    private var worldBmp: Bitmap? = null
+    private var customBg: Bitmap? = null
+    private var checkedImg = false
     private var t = 0f
-    private val petals = Array(28) { i ->
-        floatArrayOf((i * 37 % 100) / 100f, (i * 53 % 100) / 100f, 0.3f + (i % 5) * 0.14f)
+    private val petals = Array(30) { i ->
+        floatArrayOf(((i * 41 + 11) % 100) / 100f, ((i * 67 + 5) % 100) / 100f, 3f + (i % 3) * 1.5f)
     }
 
-    private fun block(cv: Canvas, x: Float, y: Float, w: Float, h: Float, top: Int, side: Int) {
-        p.color = side; cv.drawRect(x, y, x + w, y + h, p)
-        p.color = top; cv.drawRect(x, y, x + w, y + h * 0.28f, p)
+    private fun texBlock(c1: Int, c2: Int, c3: Int, topEdge: Int = 0): Bitmap {
+        val b = Bitmap.createBitmap(16, 16, Bitmap.Config.ARGB_8888)
+        for (y in 0 until 16) for (x in 0 until 16) {
+            val h = (x * 73 + y * 37 + x * y) and 7
+            val col = when {
+                topEdge != 0 && (y < 3 || (y == 3 && h < 4)) -> topEdge
+                h < 3 -> c1
+                h < 6 -> c2
+                else -> c3
+            }
+            b.setPixel(x, y, col)
+        }
+        return b
     }
 
-    private fun tree(cv: Canvas, cx: Float, by: Float, s: Float, pink: Boolean) {
-        p.color = 0xFF4A3728.toInt()
-        cv.drawRect(cx - s * 0.14f, by - s * 0.9f, cx + s * 0.14f, by, p)
-        val c1 = if (pink) 0xFFF9A8D4.toInt() else 0xFF2D5A27.toInt()
-        val c2 = if (pink) 0xFFF472B6.toInt() else 0xFF1F451C.toInt()
-        block(cv, cx - s * 0.65f, by - s * 1.45f, s * 1.3f, s * 0.55f, c1, c2)
-        block(cv, cx - s * 0.42f, by - s * 1.85f, s * 0.84f, s * 0.45f, c1, c2)
+    private fun drawCube(cv: Canvas, top: Bitmap, front: Bitmap, side: Bitmap, x: Float, y: Float, w: Float, h: Float, dx: Float, dy: Float) {
+        cv.drawBitmap(front, null, RectF(x, y, x + w, y + h), pxPaint)
+        val topPath = Path().apply { moveTo(x, y); lineTo(x + dx, y - dy); lineTo(x + w + dx, y - dy); lineTo(x + w, y); close() }
+        cv.save(); cv.clipPath(topPath)
+        cv.drawBitmap(top, null, RectF(x, y - dy, x + w + dx, y), pxPaint)
+        cv.restore()
+        val sidePath = Path().apply { moveTo(x + w, y); lineTo(x + w + dx, y - dy); lineTo(x + w + dx, y + h - dy); lineTo(x + w, y + h); close() }
+        cv.save(); cv.clipPath(sidePath)
+        cv.drawBitmap(side, null, RectF(x + w, y - dy, x + w + dx, y + h), pxPaint)
+        p.color = 0x44000000; cv.drawPath(sidePath, p)
+        cv.restore()
     }
+
+    private fun buildWorldBitmap(): Bitmap {
+        val w = 960f; val h = 540f
+        val bmp = Bitmap.createBitmap(960, 540, Bitmap.Config.ARGB_8888)
+        val cv = Canvas(bmp)
+
+        p.shader = LinearGradient(0f, 0f, 0f, h * 0.7f, intArrayOf(0xFF0A1B33.toInt(), 0xFF28557A.toInt(), 0xFFE6B88A.toInt()), floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP)
+        cv.drawRect(0f, 0f, w, h, p); p.shader = null
+
+        p.shader = RadialGradient(w * 0.34f, h * 0.28f, w * 0.45f, intArrayOf(0xCCFFF4D2.toInt(), 0x44FFD480.toInt(), 0x00FFD480), null, Shader.TileMode.CLAMP)
+        cv.drawCircle(w * 0.34f, h * 0.28f, w * 0.45f, p); p.shader = null
+
+        val stone = texBlock(0xFF525E6B.toInt(), 0xFF647280.toInt(), 0xFF47525E.toInt())
+        val snow = texBlock(0xFFEAF2FA.toInt(), 0xFFD8E6F3.toInt(), 0xFFFFFFFF.toInt())
+        val grassT = texBlock(0xFF4D8F3B.toInt(), 0xFF5DA347.toInt(), 0xFF417B31.toInt())
+        val dirtS = texBlock(0xFF6E4B32.toInt(), 0xFF7D563A.toInt(), 0xFF5C3E29.toInt(), 0xFF5DA347.toInt())
+        val water = texBlock(0xFF1E6FA8.toInt(), 0xFF2782BD.toInt(), 0xFF3A98D1.toInt())
+        val log = texBlock(0xFF543927.toInt(), 0xFF442D1E.toInt(), 0xFF63442F.toInt())
+        val oak = texBlock(0xFF2D5E29.toInt(), 0xFF387333.toInt(), 0xFF234D20.toInt())
+        val cherry = texBlock(0xFFE89EB8.toInt(), 0xFFF4B6CC.toInt(), 0xFFD47E9E.toInt())
+
+        // Distant Snow-Capped Voxel Mountains
+        val peaks = listOf(180f to 160f, 340f to 220f, 700f to 140f, 840f to 200f)
+        for ((px, topY) in peaks) {
+            var y = 360f
+            var span = 180f
+            while (y >= topY) {
+                val isSnow = y < topY + 46f
+                drawCube(cv, if (isSnow) snow else stone, if (isSnow) snow else stone, stone, px - span / 2f, y, span, 28f, 16f, 10f)
+                y -= 24f; span = (span - 24f).coerceAtLeast(36f)
+            }
+        }
+
+        // Waterfall & River Valley
+        for (wy in 220..390 step 22) drawCube(cv, water, water, water, 310f, wy.toFloat(), 36f, 24f, 10f, 6f)
+        for (rx in 260..560 step 42) drawCube(cv, water, water, water, rx.toFloat(), 380f + (rx % 3) * 14f, 52f, 32f, 18f, 10f)
+
+        // Foreground Voxel Terrain
+        for (gx in -20..940 step 56) {
+            val baseH = if (gx in 260..540) 430f else if (gx > 640) 355f else 375f
+            var ty = 500f
+            while (ty >= baseH) {
+                drawCube(cv, grassT, dirtS, dirtS, gx.toFloat(), ty, 58f, 44f, 18f, 11f)
+                ty -= 38f
+            }
+        }
+
+        // Cherry Blossom & Oak Voxel Trees
+        fun drawTree(tx: Float, ty: Float, leaf: Bitmap, sc: Float) {
+            val u = 22f * sc
+            drawCube(cv, log, log, log, tx, ty - u * 2.5f, u, u * 2.8f, u * 0.4f, u * 0.3f)
+            drawCube(cv, leaf, leaf, leaf, tx - u * 1.4f, ty - u * 3.8f, u * 3.8f, u * 1.5f, u * 0.6f, u * 0.4f)
+            drawCube(cv, leaf, leaf, leaf, tx - u * 0.8f, ty - u * 4.8f, u * 2.6f, u * 1.2f, u * 0.5f, u * 0.35f)
+        }
+        drawTree(170f, 375f, cherry, 1.15f)
+        drawTree(80f, 375f, oak, 1.0f)
+        drawTree(610f, 375f, cherry, 0.9f)
+        drawTree(855f, 355f, cherry, 1.1f)
+        drawTree(740f, 355f, oak, 0.95f)
+
+        // 3D Clouds
+        drawCube(cv, snow, snow, snow, 160f, 68f, 96f, 18f, 18f, 9f)
+        drawCube(cv, snow, snow, snow, 620f, 52f, 120f, 20f, 20f, 10f)
+
+        // Warm Sunlight Fog
+        p.shader = LinearGradient(0f, h * 0.55f, 0f, h, 0x00050A14, 0x99040811, Shader.TileMode.CLAMP)
+        cv.drawRect(0f, h * 0.55f, w, h, p); p.shader = null
+        return bmp
+    }
+
     override fun onDraw(cv: Canvas) {
         val w = width.toFloat(); val h = height.toFloat()
         if (w <= 0f || h <= 0f) return
         t += 0.012f
-        val cam = sin(t * 0.4f) * 0.045f
 
-        p.shader = LinearGradient(0f, 0f, 0f, h * 0.72f,
-            intArrayOf(0xFF4B6B88.toInt(), 0xFFB8C7C4.toInt(), 0xFFF6D69E.toInt()),
-            floatArrayOf(0f, 0.5f, 1f), Shader.TileMode.CLAMP)
-        cv.drawRect(0f, 0f, w, h, p); p.shader = null
-
-        val sx = w * (0.34f - cam * 0.6f); val sy = h * 0.34f
-        p.shader = RadialGradient(sx, sy, w * 0.32f,
-            intArrayOf(0xFFFFFBE6.toInt(), 0x99FFE0A3.toInt(), 0x00FFE0A3.toInt()),
-            null, Shader.TileMode.CLAMP)
-        cv.drawCircle(sx, sy, w * 0.32f, p); p.shader = null
-
-        for (i in 0..4) {
-            val cx = ((i * 0.24f + t * 0.008f - cam * 0.4f) % 1.25f - 0.12f) * w
-            val cy = h * (0.08f + (i % 3) * 0.055f)
-            block(cv, cx, cy, w * 0.13f, h * 0.036f, 0xE6FFFFFF.toInt(), 0xB8CBD5E1.toInt())
+        if (!checkedImg) {
+            checkedImg = true
+            val id = resources.getIdentifier("zein_bg_world", "drawable", context.packageName)
+            if (id != 0) customBg = BitmapFactory.decodeResource(resources, id)
+            if (customBg == null) worldBmp = buildWorldBitmap()
         }
 
-        for (i in 0..16) {
-            val bx = (i / 16f) * w + cam * w * 0.22f - w * 0.05f
-            val peak = 0.22f + 0.18f * sin(i * 0.9f + 1.1f) + 0.09f * cos(i * 1.7f)
-            val bh = h * peak; val by = h * 0.72f - bh
-            block(cv, bx, by, w / 12f, bh + h * 0.3f,
-                if (peak > 0.34f) 0xFFE2E8F0.toInt() else 0xFF64748B.toInt(), 0xFF6C7A89.toInt())
+        val img = customBg ?: worldBmp
+        if (img != null) {
+            val scale = maxOf(w * 1.04f / img.width, h * 1.04f / img.height)
+            val dw = img.width * scale; val dh = img.height * scale
+            val dx = (w - dw) / 2f + sin(t * 0.5f) * (dw - w) * 0.35f
+            val dy = (h - dh) / 2f
+            cv.drawBitmap(img, null, RectF(dx, dy, dx + dw, dy + dh), p)
         }
 
-        val rw = w * 0.18f; val rx = w * (0.43f - cam * 0.55f)
-        p.shader = LinearGradient(0f, h * 0.42f, 0f, h,
-            0xFF3B82F6.toInt(), 0xFF1E3A5F.toInt(), Shader.TileMode.CLAMP)
-        cv.drawRect(rx, h * 0.44f, rx + rw, h, p); p.shader = null
-
-        for (i in 0..14) {
-            val gx = (i / 14f) * w - cam * w * 0.75f - w * 0.05f
-            val edge = if (i in 5..8) 0.78f else 0.56f + 0.08f * sin(i * 1.3f)
-            block(cv, gx, h * edge, w / 10f, h * (1f - edge) + 8f,
-                0xFF5F9A38.toInt(), 0xFF6B4F35.toInt())
+        petals.forEachIndexed { idx, pt ->
+            val px = ((pt[0] + t * 0.025f * (if (idx % 2 == 0) 1f else -0.5f)) % 1f + 1f) % 1f * w
+            val py = ((pt[1] + t * 0.03f) % 1f + 1f) % 1f * h
+            p.color = if (idx % 3 == 0) 0x8822D3EE.toInt() else 0xAAFFB7D5.toInt()
+            cv.drawCircle(px, py, pt[2], p)
         }
-
-        tree(cv, w * (0.24f - cam * 0.8f), h * 0.71f, h * 0.13f, true)
-        tree(cv, w * (0.55f - cam * 0.8f), h * 0.82f, h * 0.11f, true)
-        tree(cv, w * (0.84f - cam * 0.8f), h * 0.73f, h * 0.12f, true)
-        tree(cv, w * (0.14f - cam * 0.65f), h * 0.62f, h * 0.12f, false)
-        tree(cv, w * (0.72f - cam * 0.65f), h * 0.64f, h * 0.11f, false)
-
-        p.color = 0xCCFBCFE8.toInt()
-        for (pt in petals) {
-            pt[0] = (pt[0] + 0.0014f * pt[2]) % 1f
-            pt[1] = (pt[1] + 0.0018f * pt[2]) % 1f
-            cv.drawRect(pt[0] * w, pt[1] * h, pt[0] * w + 7f, pt[1] * h + 5f, p)
-        }
-        postInvalidateOnAnimation()
+        postInvalidateDelayed(33L)
     }
 }
