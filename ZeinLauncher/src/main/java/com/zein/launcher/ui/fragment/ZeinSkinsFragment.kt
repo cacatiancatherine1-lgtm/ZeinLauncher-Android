@@ -314,7 +314,7 @@ class ZeinSkinsFragment : FragmentWithAnim(R.layout.fragment_zein_skins) {
             val label = TextView(ctx).apply {
                 setTextColor(Color.WHITE)
                 textSize = 11f
-                isFakeBoldText = true
+                setTypeface(null, android.graphics.Typeface.BOLD)
                 maxLines = 1
                 gravity = Gravity.CENTER
                 setPadding(0, 0, 0, 6)
