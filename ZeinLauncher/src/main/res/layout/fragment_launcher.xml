@@ -1,109 +1,216 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools" android:id="@+id/fragment_menu_main" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@android:color/transparent" android:padding="@dimen/_10sdp" tools:ignore="ContentDescription">
-<androidx.constraintlayout.widget.ConstraintLayout android:id="@+id/launcher_menu" android:layout_width="@dimen/_114sdp" android:layout_height="match_parent" android:background="@drawable/zein_glass_rail" android:padding="@dimen/_7sdp" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent">
-<ScrollView android:id="@+id/sidebar_scroll" android:layout_width="match_parent" android:layout_height="match_parent" android:scrollbars="none">
-<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
-<LinearLayout android:layout_width="match_parent" android:layout_height="@dimen/_32sdp" android:background="@drawable/zein_nav_active_bg" android:gravity="center_vertical" android:orientation="horizontal" android:paddingHorizontal="@dimen/_9sdp">
-<View android:layout_width="3dp" android:layout_height="@dimen/_14sdp" android:background="#00E5FF"/>
-<ImageView android:layout_width="@dimen/_14sdp" android:layout_height="@dimen/_14sdp" android:layout_marginStart="@dimen/_7sdp" android:src="@drawable/ic_minecraft" app:tint="#FFFFFF"/>
-<TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="@dimen/_7sdp" android:text="Home" android:textColor="#FFFFFF" android:textSize="@dimen/_10ssp" android:textStyle="bold"/>
-</LinearLayout>
-<com.zein.launcher.ui.layout.AnimRelativeLayout android:id="@+id/nav_versions_button" android:layout_width="match_parent" android:layout_height="@dimen/_31sdp" android:layout_marginTop="@dimen/_5sdp" android:background="@drawable/zein_nav_item_bg" android:paddingHorizontal="@dimen/_9sdp" app:ripple_for_relative="true">
-<ImageView android:id="@+id/nav_versions_icon" android:layout_width="@dimen/_14sdp" android:layout_height="@dimen/_14sdp" android:layout_centerVertical="true" android:src="@drawable/ic_folder" app:tint="#67E8F9"/>
-<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_centerVertical="true" android:layout_marginStart="@dimen/_8sdp" android:layout_toEndOf="@id/nav_versions_icon" android:ellipsize="end" android:maxLines="1" android:text="Versions" android:textColor="#F1F5F9" android:textSize="@dimen/_10ssp"/>
-</com.zein.launcher.ui.layout.AnimRelativeLayout>
-<com.zein.launcher.ui.layout.AnimRelativeLayout android:id="@+id/nav_store_button" android:layout_width="match_parent" android:layout_height="@dimen/_31sdp" android:layout_marginTop="@dimen/_5sdp" android:background="@drawable/zein_nav_item_bg" android:paddingHorizontal="@dimen/_9sdp" app:ripple_for_relative="true">
-<ImageView android:id="@+id/nav_store_icon" android:layout_width="@dimen/_14sdp" android:layout_height="@dimen/_14sdp" android:layout_centerVertical="true" android:src="@drawable/ic_download" app:tint="#67E8F9"/>
-<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_centerVertical="true" android:layout_marginStart="@dimen/_8sdp" android:layout_toEndOf="@id/nav_store_icon" android:ellipsize="end" android:maxLines="1" android:text="Mods" android:textColor="#F1F5F9" android:textSize="@dimen/_10ssp"/>
-</com.zein.launcher.ui.layout.AnimRelativeLayout>
-                <com.zein.launcher.ui.layout.AnimRelativeLayout
-                    android:id="@+id/nav_skins_button"
-                    android:layout_width="match_parent"
-                    android:layout_height="@dimen/_30sdp"
-                    android:layout_marginTop="@dimen/_4sdp"
-                    android:background="@drawable/background_item"
-                    android:paddingHorizontal="@dimen/_10sdp"
-                    app:ripple_for_relative="true">
-                    <ImageView
-                        android:id="@+id/nav_skins_icon"
-                        android:layout_width="@dimen/_14sdp"
-                        android:layout_height="@dimen/_14sdp"
-                        android:layout_centerVertical="true"
-                        android:src="@drawable/ic_minecraft"
-                        app:tint="#22D3EE" />
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_centerVertical="true"
-                        android:layout_marginStart="@dimen/_8sdp"
-                        android:layout_toEndOf="@id/nav_skins_icon"
-                        android:ellipsize="end"
-                        android:maxLines="1"
-                        android:text="Skins"
-                        android:textColor="#E2E8F0"
-                        android:textSize="@dimen/_10ssp" />
-                </com.zein.launcher.ui.layout.AnimRelativeLayout>
-<com.zein.launcher.ui.layout.AnimRelativeLayout android:id="@+id/custom_control_button" android:layout_width="match_parent" android:layout_height="@dimen/_31sdp" android:layout_marginTop="@dimen/_5sdp" android:background="@drawable/zein_nav_item_bg" android:paddingHorizontal="@dimen/_9sdp" app:ripple_for_relative="true">
-<ImageView android:id="@+id/custom_control_icon" android:layout_width="@dimen/_14sdp" android:layout_height="@dimen/_14sdp" android:layout_centerVertical="true" android:src="@drawable/ic_menu_custom_controls" app:tint="#67E8F9"/>
-<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_centerVertical="true" android:layout_marginStart="@dimen/_8sdp" android:layout_toEndOf="@id/custom_control_icon" android:ellipsize="end" android:maxLines="1" android:text="Controls" android:textColor="#F1F5F9" android:textSize="@dimen/_10ssp"/>
-</com.zein.launcher.ui.layout.AnimRelativeLayout>
-<com.zein.launcher.ui.layout.AnimRelativeLayout android:id="@+id/open_main_dir_button" android:layout_width="match_parent" android:layout_height="@dimen/_31sdp" android:layout_marginTop="@dimen/_5sdp" android:background="@drawable/zein_nav_item_bg" android:paddingHorizontal="@dimen/_9sdp" app:ripple_for_relative="true">
-<ImageView android:id="@+id/open_main_dir_icon" android:layout_width="@dimen/_14sdp" android:layout_height="@dimen/_14sdp" android:layout_centerVertical="true" android:src="@drawable/ic_folder" app:tint="#67E8F9"/>
-<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_centerVertical="true" android:layout_marginStart="@dimen/_8sdp" android:layout_toEndOf="@id/open_main_dir_icon" android:ellipsize="end" android:maxLines="1" android:text="Files" android:textColor="#F1F5F9" android:textSize="@dimen/_10ssp"/>
-</com.zein.launcher.ui.layout.AnimRelativeLayout>
-<com.zein.launcher.ui.layout.AnimRelativeLayout android:id="@+id/nav_settings_button" android:layout_width="match_parent" android:layout_height="@dimen/_31sdp" android:layout_marginTop="@dimen/_5sdp" android:background="@drawable/zein_nav_item_bg" android:paddingHorizontal="@dimen/_9sdp" app:ripple_for_relative="true">
-<ImageView android:id="@+id/nav_settings_icon" android:layout_width="@dimen/_14sdp" android:layout_height="@dimen/_14sdp" android:layout_centerVertical="true" android:src="@drawable/ic_menu_settings" app:tint="#67E8F9"/>
-<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_centerVertical="true" android:layout_marginStart="@dimen/_8sdp" android:layout_toEndOf="@id/nav_settings_icon" android:ellipsize="end" android:maxLines="1" android:text="Settings" android:textColor="#F1F5F9" android:textSize="@dimen/_10ssp"/>
-</com.zein.launcher.ui.layout.AnimRelativeLayout>
-</LinearLayout></ScrollView></androidx.constraintlayout.widget.ConstraintLayout>
-<androidx.constraintlayout.widget.ConstraintLayout android:id="@+id/play_layout" android:layout_width="0dp" android:layout_height="match_parent" android:layout_marginStart="@dimen/_10sdp" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toEndOf="@+id/launcher_menu" app:layout_constraintTop_toTopOf="parent">
-<androidx.constraintlayout.widget.ConstraintLayout android:id="@+id/play_buttons_layout" android:layout_width="match_parent" android:layout_height="match_parent">
-<LinearLayout android:id="@+id/top_header_row" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal" app:layout_constraintTop_toTopOf="parent">
-<LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:background="@drawable/zein_glass_pill" android:gravity="center_vertical" android:orientation="horizontal" android:paddingHorizontal="@dimen/_8sdp" android:paddingVertical="@dimen/_4sdp">
-<include android:id="@+id/view_account" layout="@layout/view_account" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
-<View android:layout_width="1dp" android:layout_height="@dimen/_18sdp" android:layout_marginHorizontal="@dimen/_8sdp" android:background="#3367E8F9"/>
-<TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:background="@drawable/zein_badge_cyan" android:paddingHorizontal="@dimen/_8sdp" android:paddingVertical="@dimen/_3sdp" android:text="ZEIN CLIENT" android:textColor="#FFFFFF" android:textSize="@dimen/_8ssp" android:textStyle="bold"/>
-</LinearLayout>
-<View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1"/>
-<LinearLayout android:layout_width="wrap_content" android:layout_height="@dimen/_34sdp" android:background="@drawable/zein_glass_pill" android:gravity="center_vertical" android:orientation="horizontal" android:paddingHorizontal="@dimen/_8sdp">
-<com.zein.launcher.ui.layout.AnimRelativeLayout android:id="@+id/update_check_button" android:layout_width="@dimen/_26sdp" android:layout_height="@dimen/_26sdp" android:layout_marginEnd="@dimen/_4sdp" android:background="@drawable/zein_nav_item_bg" app:ripple_for_relative="true"><ImageView android:layout_width="@dimen/_14sdp" android:layout_height="@dimen/_14sdp" android:layout_centerInParent="true" android:src="@drawable/zein_ic_refresh" app:tint="#67E8F9"/></com.zein.launcher.ui.layout.AnimRelativeLayout><com.zein.launcher.ui.layout.AnimRelativeLayout android:id="@+id/change_background_button" android:layout_width="@dimen/_26sdp" android:layout_height="@dimen/_26sdp" android:background="@drawable/zein_nav_item_bg" app:ripple_for_relative="true">
-<ImageView android:layout_width="@dimen/_14sdp" android:layout_height="@dimen/_14sdp" android:layout_centerInParent="true" android:src="@drawable/ic_setting" app:tint="#67E8F9"/>
-</com.zein.launcher.ui.layout.AnimRelativeLayout>
-<com.zein.launcher.ui.layout.AnimRelativeLayout android:id="@+id/share_logs_button" android:layout_width="@dimen/_26sdp" android:layout_height="@dimen/_26sdp" android:layout_marginStart="@dimen/_4sdp" android:background="@drawable/zein_nav_item_bg" app:ripple_for_relative="true">
-<ImageView android:layout_width="@dimen/_14sdp" android:layout_height="@dimen/_14sdp" android:layout_centerInParent="true" android:src="@drawable/ic_share" app:tint="#FFFFFF"/>
-</com.zein.launcher.ui.layout.AnimRelativeLayout>
-<com.zein.launcher.ui.layout.AnimRelativeLayout android:id="@+id/about_button" android:layout_width="@dimen/_26sdp" android:layout_height="@dimen/_26sdp" android:layout_marginStart="@dimen/_4sdp" android:background="@drawable/zein_nav_item_bg" app:ripple_for_relative="true">
-<ImageView android:layout_width="@dimen/_14sdp" android:layout_height="@dimen/_14sdp" android:layout_centerInParent="true" android:src="@drawable/ic_help" app:tint="#FFFFFF"/>
-<TextView android:id="@+id/about_text" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone"/>
-</com.zein.launcher.ui.layout.AnimRelativeLayout>
-</LinearLayout></LinearLayout>
-<LinearLayout android:id="@+id/hero_center_brand" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="@dimen/_6sdp" android:orientation="vertical" app:layout_constraintBottom_toTopOf="@+id/launch_bar" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toBottomOf="@+id/top_header_row">
-<TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:background="@drawable/zein_badge_cyan" android:paddingHorizontal="@dimen/_8sdp" android:paddingVertical="@dimen/_3sdp" android:text="ZEIN EDITION  •  MOBILE" android:textColor="#67E8F9" android:textSize="@dimen/_8ssp" android:textStyle="bold"/>
-<TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/_6sdp" android:text="ZeinLauncher" android:textColor="#FFFFFF" android:textSize="@dimen/_22ssp" android:textStyle="bold"/>
-<TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/_2sdp" android:text="Clean Cyan Particle UI  •  Fast &amp; Optimized" android:textColor="#BAE6FD" android:textSize="@dimen/_10ssp"/>
-</LinearLayout>
-<View android:id="@+id/install_jar_button" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent"/>
-<LinearLayout android:id="@+id/zein_update_card" android:layout_width="@dimen/_235sdp" android:layout_height="wrap_content" android:layout_marginBottom="@dimen/_8sdp" android:background="@drawable/zein_glass_pill" android:orientation="vertical" android:padding="@dimen/_9sdp" android:visibility="gone" app:layout_constraintBottom_toTopOf="@+id/launch_bar" app:layout_constraintEnd_toEndOf="parent">
-<ProgressBar android:id="@+id/update_progress" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="4dp" android:layout_marginBottom="@dimen/_5sdp" android:progressTint="#00E5FF" android:visibility="gone"/>
-<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
-<TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:background="@drawable/zein_badge_cyan" android:paddingHorizontal="@dimen/_6sdp" android:paddingVertical="@dimen/_2sdp" android:text="UPDATE" android:textColor="#FFFFFF" android:textSize="@dimen/_7ssp" android:textStyle="bold"/>
-<TextView android:id="@+id/update_title" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginHorizontal="@dimen/_6sdp" android:layout_weight="1" android:ellipsize="end" android:maxLines="1" android:textColor="#FFFFFF" android:textSize="@dimen/_9ssp" android:textStyle="bold"/>
-<TextView android:id="@+id/update_later_btn" android:layout_width="wrap_content" android:layout_height="wrap_content" android:background="@drawable/zein_nav_item_bg" android:paddingHorizontal="@dimen/_6sdp" android:paddingVertical="@dimen/_2sdp" android:text="Later" android:textColor="#94A3B8" android:textSize="@dimen/_8ssp"/>
-</LinearLayout>
-<TextView android:id="@+id/update_subtitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/_4sdp" android:ellipsize="end" android:maxLines="2" android:textColor="#BAE6FD" android:textSize="@dimen/_8ssp"/>
-<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/_6sdp" android:gravity="end|center_vertical" android:orientation="horizontal">
-<TextView android:id="@+id/update_changelog_btn" android:layout_width="wrap_content" android:layout_height="wrap_content" android:background="@drawable/zein_nav_item_bg" android:paddingHorizontal="@dimen/_8sdp" android:paddingVertical="@dimen/_4sdp" android:text="Changelog" android:textColor="#E2E8F0" android:textSize="@dimen/_8ssp" android:textStyle="bold"/>
-<TextView android:id="@+id/update_now_btn" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="@dimen/_6sdp" android:background="@drawable/zein_cyan_play_btn" android:paddingHorizontal="@dimen/_10sdp" android:paddingVertical="@dimen/_4sdp" android:text="Update Now" android:textColor="#04111D" android:textSize="@dimen/_8ssp" android:textStyle="bold"/>
-</LinearLayout></LinearLayout>
-<androidx.constraintlayout.widget.ConstraintLayout android:id="@+id/launch_bar" android:layout_width="match_parent" android:layout_height="@dimen/_46sdp" app:layout_constraintBottom_toBottomOf="parent">
-<androidx.constraintlayout.widget.ConstraintLayout android:id="@+id/version_pill_card" android:layout_width="0dp" android:layout_height="match_parent" android:layout_marginEnd="@dimen/_10sdp" android:background="@drawable/zein_glass_pill" android:paddingHorizontal="@dimen/_10sdp" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintEnd_toStartOf="@+id/play_button" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent">
-<com.zein.launcher.ui.layout.AnimRelativeLayout android:id="@+id/version" android:layout_width="0dp" android:layout_height="match_parent" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintEnd_toStartOf="@+id/manager_profile_button" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent" app:ripple_for_relative="true">
-<ImageView android:id="@+id/version_icon" android:layout_width="@dimen/_26sdp" android:layout_height="@dimen/_26sdp" android:layout_centerVertical="true" android:scaleType="centerInside" android:src="@drawable/ic_minecraft"/>
-<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_centerVertical="true" android:layout_marginHorizontal="@dimen/_8sdp" android:layout_toEndOf="@id/version_icon" android:orientation="vertical">
-<TextView android:id="@+id/version_name" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="marquee" android:focusable="true" android:focusableInTouchMode="true" android:marqueeRepeatLimit="marquee_forever" android:scrollHorizontally="true" android:singleLine="true" android:text="@string/version_no_versions" android:textColor="#FFFFFF" android:textSize="@dimen/_11ssp" android:textStyle="bold"/>
-<TextView android:id="@+id/version_info" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="marquee" android:focusable="true" android:focusableInTouchMode="true" android:marqueeRepeatLimit="marquee_forever" android:scrollHorizontally="true" android:singleLine="true" android:textColor="#67E8F9" android:textSize="@dimen/_8ssp" android:visibility="gone"/>
-</LinearLayout></com.zein.launcher.ui.layout.AnimRelativeLayout>
-<ImageButton android:id="@+id/manager_profile_button" android:layout_width="@dimen/_30sdp" android:layout_height="@dimen/_30sdp" android:background="@drawable/zein_nav_item_bg" android:padding="@dimen/_6sdp" android:scaleType="centerInside" android:src="@drawable/ic_setting" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toTopOf="parent" app:tint="#FFFFFF"/>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/fragment_menu_main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@android:color/transparent"
+    tools:ignore="ContentDescription">
+
+    <LinearLayout
+        android:id="@+id/top_left_bar"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="14dp"
+        android:layout_marginTop="10dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+        <FrameLayout
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:background="@drawable/bg_zein_pill_dark"
+            android:paddingHorizontal="10dp">
+            <include android:id="@+id/view_account" layout="@layout/view_account" android:layout_width="wrap_content" android:layout_height="match_parent"/>
+        </FrameLayout>
+        <TextView
+            android:id="@+id/zein_discord_btn"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/bg_zein_pill_discord"
+            android:gravity="center"
+            android:paddingHorizontal="14dp"
+            android:text="Join Discord"
+            android:textColor="#FFFFFF"
+            android:textSize="12sp"
+            android:textStyle="bold"/>
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/top_right_controls"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:layout_marginEnd="14dp"
+        android:orientation="horizontal"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+        <com.zein.launcher.ui.layout.AnimRelativeLayout
+            android:id="@+id/update_check_button"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_marginEnd="8dp"
+            android:background="@drawable/bg_zein_circle_glass"
+            app:ripple_for_relative="true">
+            <ImageView android:layout_width="18dp" android:layout_height="18dp" android:layout_centerInParent="true" android:src="@drawable/zein_ic_refresh" app:tint="#FFFFFF"/>
+        </com.zein.launcher.ui.layout.AnimRelativeLayout>
+        <com.zein.launcher.ui.layout.AnimRelativeLayout
+            android:id="@+id/about_button"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:background="@drawable/bg_zein_circle_glass"
+            app:ripple_for_relative="true">
+            <ImageView android:layout_width="18dp" android:layout_height="18dp" android:layout_centerInParent="true" android:src="@drawable/ic_about" app:tint="#FFFFFF"/>
+        </com.zein.launcher.ui.layout.AnimRelativeLayout>
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/zein_update_card"
+        android:layout_width="@dimen/_245sdp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:background="@drawable/zein_glass_pill"
+        android:elevation="8dp"
+        android:orientation="vertical"
+        android:padding="10dp"
+        android:visibility="gone"
+        app:layout_constraintEnd_toStartOf="@+id/top_right_controls"
+        app:layout_constraintStart_toEndOf="@+id/top_left_bar"
+        app:layout_constraintTop_toTopOf="parent">
+        <ProgressBar android:id="@+id/update_progress" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="4dp" android:layout_marginBottom="4dp" android:progressTint="#00E5FF" android:visibility="gone"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:background="@drawable/zein_badge_cyan" android:paddingHorizontal="6dp" android:paddingVertical="2dp" android:text="UPDATE" android:textColor="#FFFFFF" android:textSize="9sp" android:textStyle="bold"/>
+            <TextView android:id="@+id/update_title" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginHorizontal="6dp" android:layout_weight="1" android:ellipsize="end" android:maxLines="1" android:textColor="#FFFFFF" android:textSize="11sp" android:textStyle="bold"/>
+            <TextView android:id="@+id/update_later_btn" android:layout_width="wrap_content" android:layout_height="wrap_content" android:background="@drawable/zein_nav_item_bg" android:paddingHorizontal="6dp" android:paddingVertical="2dp" android:text="Later" android:textColor="#CBD5E1" android:textSize="10sp"/>
+        </LinearLayout>
+        <TextView android:id="@+id/update_subtitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:ellipsize="end" android:maxLines="2" android:textColor="#E2E8F0" android:textSize="10sp"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:gravity="end|center_vertical" android:orientation="horizontal">
+            <TextView android:id="@+id/update_changelog_btn" android:layout_width="wrap_content" android:layout_height="wrap_content" android:background="@drawable/zein_nav_item_bg" android:paddingHorizontal="8dp" android:paddingVertical="4dp" android:text="Changelog" android:textColor="#E2E8F0" android:textSize="10sp" android:textStyle="bold"/>
+            <TextView android:id="@+id/update_now_btn" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:background="@drawable/zein_cyan_play_btn" android:paddingHorizontal="10dp" android:paddingVertical="4dp" android:text="Update Now" android:textColor="#04111D" android:textSize="10sp" android:textStyle="bold"/>
+        </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/launcher_menu"
+        android:layout_width="56dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="14dp"
+        android:background="@drawable/bg_zein_dock"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:paddingVertical="8dp"
+        app:layout_constraintBottom_toTopOf="@+id/play_layout"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/top_left_bar">
+        <LinearLayout android:id="@+id/nav_home_button" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:orientation="vertical" android:paddingVertical="6dp">
+            <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_menu_home" app:tint="#FFFFFF"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="Home" android:textColor="#FFFFFF" android:textSize="9sp"/>
+        </LinearLayout>
+        <LinearLayout android:id="@+id/nav_versions_button" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:orientation="vertical" android:paddingVertical="6dp">
+            <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_profile_saves" app:tint="#FFFFFF"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="Version" android:textColor="#E2E8F0" android:textSize="9sp"/>
+        </LinearLayout>
+        <LinearLayout android:id="@+id/nav_store_button" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:orientation="vertical" android:paddingVertical="6dp">
+            <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_profile_mods" app:tint="#FFFFFF"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="Mods" android:textColor="#E2E8F0" android:textSize="9sp"/>
+        </LinearLayout>
+        <LinearLayout android:id="@+id/nav_account_button" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:orientation="vertical" android:paddingVertical="6dp">
+            <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_hair" app:tint="#FFFFFF"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="Account" android:textColor="#E2E8F0" android:textSize="9sp"/>
+        </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/right_dock"
+        android:layout_width="56dp"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="14dp"
+        android:background="@drawable/bg_zein_dock"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:paddingVertical="8dp"
+        app:layout_constraintBottom_toTopOf="@+id/zein_home_skin"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/top_right_controls">
+        <LinearLayout android:id="@+id/open_main_dir_button" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:orientation="vertical" android:paddingVertical="6dp">
+            <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_profile_folder" app:tint="#FFFFFF"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="Hub" android:textColor="#E2E8F0" android:textSize="9sp"/>
+        </LinearLayout>
+        <LinearLayout android:id="@+id/custom_control_button" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:orientation="vertical" android:paddingVertical="6dp">
+            <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_menu_custom_controls" app:tint="#FFFFFF"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="Controls" android:textColor="#E2E8F0" android:textSize="9sp"/>
+        </LinearLayout>
+        <LinearLayout android:id="@+id/nav_skins_button" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:orientation="vertical" android:paddingVertical="6dp">
+            <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_hair" app:tint="#FFFFFF"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="Skin" android:textColor="#E2E8F0" android:textSize="9sp"/>
+        </LinearLayout>
+        <LinearLayout android:id="@+id/nav_settings_button" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:orientation="vertical" android:paddingVertical="6dp">
+            <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_menu_settings" app:tint="#FFFFFF"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="Settings" android:textColor="#E2E8F0" android:textSize="9sp"/>
+        </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/play_layout"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="14dp"
+        android:orientation="vertical"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toStartOf="@+id/play_buttons_layout"
+        app:layout_constraintStart_toStartOf="parent">
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:letterSpacing="0.14" android:text="ACTIVE INSTANCE" android:textColor="#CBD5E1" android:textSize="10sp" android:textStyle="bold"/>
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:gravity="center_vertical" android:orientation="horizontal">
+            <TextView android:id="@+id/version_name" android:layout_width="wrap_content" android:layout_height="wrap_content" android:ellipsize="end" android:maxWidth="230dp" android:maxLines="1" android:shadowColor="#B3000000" android:shadowDx="0" android:shadowDy="2" android:shadowRadius="6" android:text="@string/version_no_versions" android:textColor="#FFFFFF" android:textSize="22sp" android:textStyle="bold"/>
+            <com.zein.launcher.ui.layout.AnimRelativeLayout android:id="@+id/version" android:layout_width="30dp" android:layout_height="30dp" android:layout_marginStart="8dp" android:background="@drawable/bg_zein_circle_glass" app:ripple_for_relative="true">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_centerInParent="true" android:text="⌄" android:textColor="#FFFFFF" android:textSize="15sp" android:textStyle="bold"/>
+            </com.zein.launcher.ui.layout.AnimRelativeLayout>
+            <ImageButton android:id="@+id/manager_profile_button" android:layout_width="30dp" android:layout_height="30dp" android:layout_marginStart="6dp" android:background="@drawable/bg_zein_circle_glass" android:padding="7dp" android:scaleType="centerInside" android:src="@drawable/ic_setting" app:tint="#FFFFFF"/>
+        </LinearLayout>
+        <TextView android:id="@+id/version_info" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:shadowColor="#99000000" android:shadowDy="1" android:shadowRadius="4" android:textColor="#E2E8F0" android:textSize="12sp"/>
+        <TextView android:id="@+id/ram_renderer_info" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:shadowColor="#99000000" android:shadowDy="1" android:shadowRadius="4" android:textColor="#CBD5E1" android:textSize="11sp"/>
+    </LinearLayout>
+
+    <com.zein.launcher.ui.view.ZeinHomeSkinView
+        android:id="@+id/zein_home_skin"
+        android:layout_width="96dp"
+        android:layout_height="132dp"
+        android:layout_marginEnd="30dp"
+        android:layout_marginBottom="4dp"
+        app:layout_constraintBottom_toTopOf="@+id/play_buttons_layout"
+        app:layout_constraintEnd_toEndOf="parent"/>
+
+    <FrameLayout
+        android:id="@+id/play_buttons_layout"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="14dp"
+        android:layout_marginBottom="14dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/play_button"
+            android:layout_width="138dp"
+            android:layout_height="44dp"
+            android:background="@drawable/bg_zein_play_red"
+            android:text="▶  PLAY"
+            android:textAllCaps="true"
+            android:textColor="#FFFFFF"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            app:backgroundTint="@null"/>
+    </FrameLayout>
+
+    <TextView android:id="@+id/about_text" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent"/>
+    <View android:id="@+id/change_background_button" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent"/>
+    <View android:id="@+id/install_jar_button" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent"/>
+    <View android:id="@+id/share_logs_button" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent"/>
+    <ImageView android:id="@+id/version_icon" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent"/>
+
 </androidx.constraintlayout.widget.ConstraintLayout>
-<androidx.appcompat.widget.AppCompatButton android:id="@+id/play_button" android:layout_width="@dimen/_115sdp" android:layout_height="match_parent" android:background="@drawable/zein_cyan_play_btn" android:text="@string/main_launch" android:textAllCaps="true" android:textColor="#04111D" android:textSize="@dimen/_11ssp" android:textStyle="bold" app:backgroundTint="@null" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toTopOf="parent"/>
-</androidx.constraintlayout.widget.ConstraintLayout></androidx.constraintlayout.widget.ConstraintLayout></androidx.constraintlayout.widget.ConstraintLayout></androidx.constraintlayout.widget.ConstraintLayout>
