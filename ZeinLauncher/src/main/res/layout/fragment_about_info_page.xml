@@ -34,14 +34,29 @@
                 <ImageView
                     android:id="@+id/title"
                     android:layout_width="0dp"
-                    android:layout_height="@dimen/_28sdp"
-                    android:layout_marginTop="@dimen/_16sdp"
+                    android:layout_height="0dp"
                     android:src="@drawable/app_name_title"
-                    android:scaleType="centerInside"
+                    android:visibility="gone"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent"
                     tools:ignore="ContentDescription" />
+
+                <TextView
+                    android:id="@+id/zein_title"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/_16sdp"
+                    android:gravity="center"
+                    android:letterSpacing="0.08"
+                    android:text="ZEIN LAUNCHER"
+                    android:textColor="#00E5FF"
+                    android:textSize="@dimen/_20ssp"
+                    android:textStyle="bold"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent"
+                    tools:ignore="HardcodedText" />
 
                 <TextView
                     android:id="@+id/dec1"
@@ -53,7 +68,7 @@
                     android:textStyle="bold"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@id/title" />
+                    app:layout_constraintTop_toBottomOf="@id/zein_title" />
 
                 <TextView
                     android:id="@+id/dec2"
@@ -173,7 +188,7 @@
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintTop_toBottomOf="@id/about_recycler"/>
+                    app:layout_constraintTop_toBottomOf="@id/about_recycler" />
 
             </androidx.constraintlayout.widget.ConstraintLayout>
 
