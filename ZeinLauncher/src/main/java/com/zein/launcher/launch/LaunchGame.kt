@@ -259,6 +259,7 @@ class LaunchGame {
         }
 
         private fun ensureLowEndOptions(gameDirPath: java.io.File) {
+        ZeinLowEndOptimizer.optimizeGameDir(gameDirPath)
             runCatching {
                 val opt = java.io.File(gameDirPath, "options.txt")
                 if (!opt.exists()) {

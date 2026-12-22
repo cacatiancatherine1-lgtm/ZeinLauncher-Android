@@ -387,11 +387,7 @@ public final class JREUtils {
 
         //Add automatically generated args
         int maxRam = AllSettings.getRamAllocation().getValue().getValue();
-        int minRam = Math.min(512, Math.max(256, maxRam / 2));
-        userArgs.add("-Xms" + minRam + "M");
-        userArgs.add("-Xmx" + maxRam + "M");
-        userArgs.add("-XX:+UseG1GC");
-        userArgs.add("-XX:MaxGCPauseMillis=35");
+        com.zein.launcher.launch.ZeinLowEndOptimizer.applyJvmArgs(userArgs, maxRam);
         if (Renderers.INSTANCE.isCurrentRendererValid()) userArgs.add("-Dorg.lwjgl.opengl.libname=" + loadGraphicsLibrary());
 
         // Force LWJGL to use the Freetype library intended for it, instead of using the one
@@ -475,8 +471,8 @@ public final class JREUtils {
                 //"-Dorg.lwjgl.util.DebugFunctions=true",
                 //"-Dorg.lwjgl.util.DebugLoader=true",
                 // GLFW Stub width height
-                "-Dglfwstub.windowWidth=" + Tools.getDisplayFriendlyRes(currentDisplayMetrics.widthPixels, AllSettings.getResolutionRatio().getValue() / 100F),
-                "-Dglfwstub.windowHeight=" + Tools.getDisplayFriendlyRes(currentDisplayMetrics.heightPixels, AllSettings.getResolutionRatio().getValue() / 100F),
+                "-Dglfwstub.windowWidth=" + Tools.getDisplayFriendlyRes(currentDisplayMetrics.widthPixels, com.zein.launcher.launch.ZeinLowEndOptimizer.effectiveResolution(AllSettings.getResolutionRatio().getValue()) / 100F),
+                "-Dglfwstub.windowHeight=" + Tools.getDisplayFriendlyRes(currentDisplayMetrics.heightPixels, com.zein.launcher.launch.ZeinLowEndOptimizer.effectiveResolution(AllSettings.getResolutionRatio().getValue()) / 100F),
                 "-Dglfwstub.initEgl=false",
                 "-Dext.net.resolvPath=" +resolvFile,
                 "-Dlog4j2.formatMsgNoLookups=true", //Log4j RCE mitigation
