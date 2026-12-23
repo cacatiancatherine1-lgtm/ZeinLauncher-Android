@@ -130,11 +130,28 @@ public class LauncherActivity extends BaseActivity {
         @Override
         public void onFragmentResumed(@NonNull FragmentManager fm, @NonNull Fragment f) {
             if (f instanceof MainMenuFragment) {
+                binding.topLayout.setVisibility(View.GONE);
                 mSettingsButtonWrapper.setButtonType(ButtonType.SETTINGS);
             } else {
+                binding.topLayout.setVisibility(View.VISIBLE);
+                String n = f.getClass().getSimpleName();
+                String title = "ZEINLAUNCHER";
+                if (n.contains("Account")) title = "ZEIN  •  ACCOUNTS";
+                else if (n.contains("VersionsList")) title = "ZEIN  •  VERSIONS";
+                else if (n.contains("VersionManager") || n.contains("VersionConfig")) title = "ZEIN  •  INSTANCE";
+                else if (n.contains("Download")) title = "ZEIN  •  MODS & PACKS";
+                else if (n.contains("Mods")) title = "ZEIN  •  MOD MANAGER";
+                else if (n.contains("Files")) title = "ZEIN  •  HUB & FILES";
+                else if (n.contains("Control")) title = "ZEIN  •  CONTROLS";
+                else if (n.contains("Skin")) title = "ZEIN  •  SKINS";
+                else if (n.contains("Settings")) title = "ZEIN  •  SETTINGS";
+                else if (n.contains("Background")) title = "ZEIN  •  BACKGROUND";
+                else if (n.contains("Mouse")) title = "ZEIN  •  MOUSE";
+                else if (n.contains("About")) title = "ZEIN  •  ABOUT";
+                else if (n.contains("InstallGame")) title = "ZEIN  •  INSTALLER";
+                binding.appTitleText.setText(title);
                 mSettingsButtonWrapper.setButtonType(ButtonType.HOME);
             }
-        }
     };
 
     private final TaskCountListener mDoubleLaunchPreventionListener = taskCount -> {
@@ -439,14 +456,8 @@ public class LauncherActivity extends BaseActivity {
                 Tools.backToMainMenu(this);
             }
         });
+        binding.zeinTopBackBtn.setOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
         binding.appTitleText.setText(InfoDistributor.APP_NAME);
-        binding.appTitleText.setOnClickListener(v -> {
-            String shiftedString = StringUtils.shiftString(binding.appTitleText.getText().toString(), ShiftDirection.RIGHT, 1);
-            if (new Random().nextInt(100) < 20 && shiftedString.equals(InfoDistributor.APP_NAME)) {
-                ErrorActivity.showEasterEgg(this);
-                return;
-            }
-            binding.appTitleText.setText(shiftedString);
         });
 
         binding.progressLayout.observe(ProgressLayout.DOWNLOAD_MINECRAFT);

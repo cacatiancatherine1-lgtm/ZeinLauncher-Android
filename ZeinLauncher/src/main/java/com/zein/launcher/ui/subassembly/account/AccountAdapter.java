@@ -90,7 +90,7 @@ public class AccountAdapter extends RecyclerView.Adapter<AccountAdapter.Holder> 
             }
 
             try {
-                binding.icon.setImageDrawable(SkinLoader.getAvatarDrawable(mContext, account, (int) Tools.dpToPx(mContext.getResources().getDimensionPixelSize(R.dimen._38sdp))));
+                binding.icon.setImageDrawable(SkinLoader.getAvatarDrawable(mContext, account, mContext.getResources().getDimensionPixelSize(R.dimen._38sdp)));
             } catch (Exception e) {
                 Logging.e("AccountAdapter", "Failed to load avatar.", e);
             }
