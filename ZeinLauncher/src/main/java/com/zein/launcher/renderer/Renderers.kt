@@ -107,12 +107,12 @@ object Renderers {
     }
 
     private fun isModernGlVersion(ver: String): Boolean {
-        val m = Regex("(\\d+)\\.(\\d+)(?:\\.(\\d+))?").find(ver) ?: return false
-        val major = m.groupValues[1].toIntOrNull() ?: return false
-        val minor = m.groupValues[2].toIntOrNull() ?: return false
-        val patch = m.groupValues[3].toIntOrNull() ?: 0
-        if (major >= 26 || major > 1 || minor > 21) return true
-        return minor == 21 && patch >= 5
+        return Regex("(\\d+)\\.(\\d+)(?:\\.(\\d+))?").findAll(ver).any { m ->
+            val major = m.groupValues[1].toIntOrNull() ?: return@any false
+            val minor = m.groupValues[2].toIntOrNull() ?: return@any false
+            val patch = m.groupValues[3].toIntOrNull() ?: 0
+            major >= 26 || major > 1 || minor > 21 || (minor == 21 && patch >= 5)
+        }
     }
 
     fun getCurrentRenderer(): RendererInterface {

@@ -152,21 +152,22 @@ class ModParser {
         val content = jarStream.bufferedReader().use(BufferedReader::readText)
         val jsonObject = JsonParser.parseString(content).asJsonObject
         return ModInfo(
-            jsonObject["id"].asString,
-            jsonObject["version"].asString,
-            jsonObject["name"].asString,
-            jsonObject["description"].asString,
-            jsonObject.get("authors").asJsonArray.let { authorsArray ->
+            jsonObject.get("id")?.asString ?: modFile.nameWithoutExtension,
+            jsonObject.get("version")?.asString ?: "1.0.0",
+            jsonObject.get("name")?.asString ?: modFile.nameWithoutExtension,
+            jsonObject.get("description")?.asString ?: "",
+            jsonObject.get("authors")?.takeIf { it.isJsonArray }?.asJsonArray?.let { authorsArray ->
                 val authorsList = mutableListOf<String>()
                 authorsArray.forEach { authorElement ->
                     val authorName: String = (
                             if (authorElement.isJsonObject) authorElement.asJsonObject?.get("name")?.asString
-                            else authorElement.asString
+                            else if (authorElement.isJsonPrimitive) authorElement.asString
+                            else null
                             ) ?: return@forEach
                     authorsList.add(authorName)
                 }
                 authorsList.toTypedArray()
-            }
+            } ?: emptyArray()
         ).apply { file = modFile }
     }
 

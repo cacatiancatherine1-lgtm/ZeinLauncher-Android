@@ -6,6 +6,7 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Rect
+import android.graphics.Typeface
 import android.os.Bundle
 import android.view.Gravity
 import android.view.LayoutInflater
@@ -52,7 +53,7 @@ class ZeinSkinsFragment : FragmentWithAnim(R.layout.fragment_zein_skins) {
     private lateinit var binding: FragmentZeinSkinsBinding
     private var activeSkinBytes: ByteArray? = null
     private var activeSkinName: String = "Active Skin"
-    private var currentTab = 0 // 0=Trending, 1=Latest, 2=Presets
+    private var currentTab = 0 // 0=All, 1=Trending
     private val items = mutableListOf<SkinEntry>()
     private lateinit var adapter: SkinAdapter
 
@@ -86,14 +87,11 @@ class ZeinSkinsFragment : FragmentWithAnim(R.layout.fragment_zein_skins) {
 
         binding.skinSearchButton.setOnClickListener { triggerSearch() }
         binding.skinSearchInput.setOnEditorActionListener { _, actionId, _ ->
-            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
-                triggerSearch(); true
-            } else false
+            if (actionId == EditorInfo.IME_ACTION_SEARCH) { triggerSearch(); true } else false
         }
 
-        binding.tabTrending.setOnClickListener { selectTab(0) }
-        binding.tabLatest.setOnClickListener { selectTab(1) }
-        binding.tabPresets.setOnClickListener { selectTab(2) }
+        binding.tabAll.setOnClickListener { selectTab(0) }
+        binding.tabTrending.setOnClickListener { selectTab(1) }
 
         adapter = SkinAdapter()
         binding.skinRecycler.layoutManager = GridLayoutManager(requireContext(), 3)
@@ -130,35 +128,36 @@ class ZeinSkinsFragment : FragmentWithAnim(R.layout.fragment_zein_skins) {
 
     private fun selectTab(tab: Int) {
         currentTab = tab
-        binding.tabTrending.setBackgroundResource(if (tab == 0) R.drawable.zein_pill_cyan else 0)
-        binding.tabLatest.setBackgroundResource(if (tab == 1) R.drawable.zein_pill_cyan else 0)
-        binding.tabPresets.setBackgroundResource(if (tab == 2) R.drawable.zein_pill_cyan else 0)
-        binding.tabTrending.setTextColor(if (tab == 0) Color.WHITE else 0xFFCBD5E1.toInt())
-        binding.tabLatest.setTextColor(if (tab == 1) Color.WHITE else 0xFFCBD5E1.toInt())
-        binding.tabPresets.setTextColor(if (tab == 2) Color.WHITE else 0xFFCBD5E1.toInt())
+        binding.tabAll.setBackgroundResource(if (tab == 0) R.drawable.zein_pill_cyan else 0)
+        binding.tabTrending.setBackgroundResource(if (tab == 1) R.drawable.zein_pill_cyan else 0)
+        binding.tabAll.setTextColor(if (tab == 0) Color.WHITE else 0xFFCBD5E1.toInt())
+        binding.tabTrending.setTextColor(if (tab == 1) Color.WHITE else 0xFFCBD5E1.toInt())
+
+        val trendingNames = listOf(
+            "Dream", "Technoblade", "Notch", "Sapnap", "GeorgeNotFound", "Herobrine",
+            "Grian", "Mumbo", "TommyInnit", "Philza", "TapL", "ClownPierce",
+            "PrestonPlayz", "DanTDM", "CaptainSparklez", "Stampylonghead", "ldshadowlady", "Smallishbeans"
+        )
+        val extraOnlineNames = listOf(
+            "Wemmbu", "Purpled", "Wallibear", "Hannahxxrose", "Ranboo", "Tubbo",
+            "WilburSoot", "BadBoyHalo", "Skeppy", "Antfrost", "Punz", "Foolish",
+            "Bitzel", "Fruitberries", "Illumina1337", "Feinberg", "Couriway", "hannah"
+        )
+        val presets = listOf(
+            SkinEntry("Zein Cyan", true, 0xFF0A1628.toInt(), 0xFF22D3EE.toInt()),
+            SkinEntry("Shadow Ninja", true, 0xFF111827.toInt(), 0xFF06B6D4.toInt()),
+            SkinEntry("Frost Knight", true, 0xFFE2E8F0.toInt(), 0xFF38BDF8.toInt()),
+            SkinEntry("Crimson Gold", true, 0xFF7F1D1D.toInt(), 0xFFFACC15.toInt()),
+            SkinEntry("Emerald Mage", true, 0xFF064E3B.toInt(), 0xFF34D399.toInt()),
+            SkinEntry("Void Phantom", true, 0xFF1E1B4B.toInt(), 0xFFA855F7.toInt())
+        )
 
         items.clear()
-        when (tab) {
-            0 -> listOf(
-                "Dream", "Technoblade", "Notch", "Sapnap", "GeorgeNotFound", "Herobrine",
-                "Grian", "Mumbo", "TommyInnit", "Philza", "TapL", "ClownPierce",
-                "PrestonPlayz", "DanTDM", "CaptainSparklez", "Stampylonghead", "ldshadowlady", "Smallishbeans"
-            ).forEach { items.add(SkinEntry(it)) }
-
-            1 -> listOf(
-                "Wemmbu", "Purpled", "Wallibear", "Hannahxxrose", "Ranboo", "Tubbo",
-                "WilburSoot", "BadBoyHalo", "Skeppy", "Antfrost", "Punz", "Foolish",
-                "Bitzel", "Fruitberries", "Illumina1337", "Feinberg", "Couriway", "hannah"
-            ).forEach { items.add(SkinEntry(it)) }
-
-            else -> {
-                items.add(SkinEntry("Zein Cyan", true, 0xFF0A1628.toInt(), 0xFF22D3EE.toInt()))
-                items.add(SkinEntry("Shadow Ninja", true, 0xFF111827.toInt(), 0xFF06B6D4.toInt()))
-                items.add(SkinEntry("Frost Knight", true, 0xFFE2E8F0.toInt(), 0xFF38BDF8.toInt()))
-                items.add(SkinEntry("Crimson Gold", true, 0xFF7F1D1D.toInt(), 0xFFFACC15.toInt()))
-                items.add(SkinEntry("Emerald Mage", true, 0xFF064E3B.toInt(), 0xFF34D399.toInt()))
-                items.add(SkinEntry("Void Phantom", true, 0xFF1E1B4B.toInt(), 0xFFA855F7.toInt()))
-            }
+        if (tab == 0) {
+            (trendingNames + extraOnlineNames).distinct().forEach { items.add(SkinEntry(it)) }
+            items.addAll(presets)
+        } else {
+            trendingNames.forEach { items.add(SkinEntry(it)) }
         }
         adapter.notifyDataSetChanged()
     }
@@ -190,9 +189,7 @@ class ZeinSkinsFragment : FragmentWithAnim(R.layout.fragment_zein_skins) {
 
     private fun loadOnlineSkin(username: String) {
         Toast.makeText(requireContext(), "Applying $username...", Toast.LENGTH_SHORT).show()
-        Task.runTask {
-            downloadSkinBytes(username)
-        }.ended(TaskExecutors.getAndroidUI()) { bytes ->
+        Task.runTask { downloadSkinBytes(username) }.ended(TaskExecutors.getAndroidUI()) { bytes ->
             if (!isAdded) return@ended
             if (bytes != null) {
                 val bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
@@ -241,52 +238,35 @@ class ZeinSkinsFragment : FragmentWithAnim(R.layout.fragment_zein_skins) {
             cv.drawBitmap(skin, src, android.graphics.RectF(dx, dy, dx + dw, dy + dh), p)
         }
 
-        val u = 4.5f
-        val cx = 60f
-        // Head + Hat
+        val u = 4.5f; val cx = 60f
         drawPart(r(8, 8, 8, 8), cx - 4 * u, 8f, 8 * u, 8 * u)
         drawPart(r(40, 8, 8, 8), cx - 4.3f * u, 8f - 0.3f * u, 8.6f * u, 8.6f * u)
-        // Torso + Jacket
         drawPart(r(20, 20, 8, 12), cx - 4 * u, 8f + 8 * u, 8 * u, 12 * u)
         if (is64) drawPart(r(20, 36, 8, 12), cx - 4.2f * u, 8f + 7.8f * u, 8.4f * u, 12.4f * u)
-        // Right & Left Arms
         drawPart(r(44, 20, 4, 12), cx - 8 * u, 8f + 8 * u, 4 * u, 12 * u)
         if (is64) drawPart(r(44, 36, 4, 12), cx - 8.2f * u, 8f + 7.8f * u, 4.4f * u, 12.4f * u)
         drawPart(if (is64) r(36, 52, 4, 12) else r(44, 20, 4, 12), cx + 4 * u, 8f + 8 * u, 4 * u, 12 * u)
         if (is64) drawPart(r(52, 52, 4, 12), cx + 3.8f * u, 8f + 7.8f * u, 4.4f * u, 12.4f * u)
-        // Right & Left Legs
         drawPart(r(4, 20, 4, 12), cx - 4 * u, 8f + 20 * u, 4 * u, 12 * u)
         if (is64) drawPart(r(4, 36, 4, 12), cx - 4.2f * u, 8f + 19.8f * u, 4.4f * u, 12.4f * u)
         drawPart(if (is64) r(20, 52, 4, 12) else r(4, 20, 4, 12), cx, 8f + 20 * u, 4 * u, 12 * u)
         if (is64) drawPart(r(4, 52, 4, 12), cx - 0.2f * u, 8f + 19.8f * u, 4.4f * u, 12.4f * u)
-
         return out
     }
 
     private fun makePresetSkin(bodyColor: Int, accentColor: Int, skinTone: Int): Bitmap {
         val bmp = Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888)
-        val c = Canvas(bmp)
-        val p = Paint()
-        c.drawColor(Color.TRANSPARENT)
-        p.color = skinTone
-        c.drawRect(8f, 8f, 16f, 16f, p)
-        c.drawRect(0f, 8f, 8f, 16f, p)
-        c.drawRect(16f, 8f, 32f, 16f, p)
-        c.drawRect(8f, 0f, 24f, 8f, p)
+        val c = Canvas(bmp); val p = Paint()
+        c.drawColor(Color.TRANSPARENT); p.color = skinTone
+        c.drawRect(8f, 8f, 16f, 16f, p); c.drawRect(0f, 8f, 8f, 16f, p)
+        c.drawRect(16f, 8f, 32f, 16f, p); c.drawRect(8f, 0f, 24f, 8f, p)
         p.color = bodyColor
-        c.drawRect(8f, 0f, 24f, 10f, p)
-        c.drawRect(16f, 20f, 40f, 32f, p)
-        c.drawRect(20f, 16f, 36f, 20f, p)
-        c.drawRect(0f, 20f, 16f, 32f, p)
-        c.drawRect(40f, 20f, 56f, 32f, p)
-        c.drawRect(32f, 52f, 48f, 64f, p)
-        c.drawRect(16f, 52f, 32f, 64f, p)
+        c.drawRect(8f, 0f, 24f, 10f, p); c.drawRect(16f, 20f, 40f, 32f, p)
+        c.drawRect(20f, 16f, 36f, 20f, p); c.drawRect(0f, 20f, 16f, 32f, p)
+        c.drawRect(40f, 20f, 56f, 32f, p); c.drawRect(32f, 52f, 48f, 64f, p); c.drawRect(16f, 52f, 32f, 64f, p)
         p.color = accentColor
-        c.drawRect(9f, 11f, 11f, 12f, p)
-        c.drawRect(13f, 11f, 15f, 12f, p)
-        c.drawRect(22f, 22f, 26f, 28f, p)
-        c.drawRect(4f, 25f, 8f, 27f, p)
-        c.drawRect(44f, 25f, 48f, 27f, p)
+        c.drawRect(9f, 11f, 11f, 12f, p); c.drawRect(13f, 11f, 15f, 12f, p)
+        c.drawRect(22f, 22f, 26f, 28f, p); c.drawRect(4f, 25f, 8f, 27f, p); c.drawRect(44f, 25f, 48f, 27f, p)
         return bmp
     }
 
@@ -314,7 +294,7 @@ class ZeinSkinsFragment : FragmentWithAnim(R.layout.fragment_zein_skins) {
             val label = TextView(ctx).apply {
                 setTextColor(Color.WHITE)
                 textSize = 11f
-                setTypeface(null, android.graphics.Typeface.BOLD)
+                setTypeface(null, Typeface.BOLD)
                 maxLines = 1
                 gravity = Gravity.CENTER
                 setPadding(0, 0, 0, 6)
@@ -323,8 +303,7 @@ class ZeinSkinsFragment : FragmentWithAnim(R.layout.fragment_zein_skins) {
                 layoutParams = LinearLayout.LayoutParams(120, 155)
                 scaleType = ImageView.ScaleType.FIT_CENTER
             }
-            card.addView(label)
-            card.addView(img)
+            card.addView(label); card.addView(img)
             return VH(card, img, label)
         }
 
@@ -334,13 +313,10 @@ class ZeinSkinsFragment : FragmentWithAnim(R.layout.fragment_zein_skins) {
             val item = items[position]
             holder.label.text = item.title
             holder.img.tag = item.title
-
             if (item.isOfflinePreset) {
                 val bmp = makePresetSkin(item.bodyColor, item.accentColor, 0xFFFFD6B8.toInt())
                 holder.img.setImageBitmap(renderBodyThumbnail(bmp))
-                holder.root.setOnClickListener {
-                    applyAndPreview(item.title, bitmapToPng(bmp), bmp, showToast = true)
-                }
+                holder.root.setOnClickListener { applyAndPreview(item.title, bitmapToPng(bmp), bmp, showToast = true) }
             } else {
                 val cached = skinCache[item.title]
                 if (cached != null) {
@@ -360,11 +336,6 @@ class ZeinSkinsFragment : FragmentWithAnim(R.layout.fragment_zein_skins) {
         }
     }
 
-    override fun slideIn(animPlayer: AnimPlayer) {
-        animPlayer.apply(AnimPlayer.Entry(binding.root, Animations.BounceInDown))
-    }
-
-    override fun slideOut(animPlayer: AnimPlayer) {
-        animPlayer.apply(AnimPlayer.Entry(binding.root, Animations.FadeOutRight))
-    }
+    override fun slideIn(animPlayer: AnimPlayer) { animPlayer.apply(AnimPlayer.Entry(binding.root, Animations.BounceInDown)) }
+    override fun slideOut(animPlayer: AnimPlayer) { animPlayer.apply(AnimPlayer.Entry(binding.root, Animations.FadeOutRight)) }
 }

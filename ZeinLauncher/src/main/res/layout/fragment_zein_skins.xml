@@ -6,7 +6,6 @@
     android:background="#E6060B16"
     android:padding="12dp">
 
-    <!-- Top Header -->
     <LinearLayout
         android:id="@+id/skin_top_bar"
         android:layout_width="match_parent"
@@ -72,42 +71,30 @@
             android:padding="3dp">
 
             <TextView
-                android:id="@+id/tab_trending"
+                android:id="@+id/tab_all"
                 android:layout_width="wrap_content"
                 android:layout_height="match_parent"
                 android:background="@drawable/zein_pill_cyan"
                 android:gravity="center"
-                android:paddingHorizontal="12dp"
-                android:text="Trending"
+                android:paddingHorizontal="14dp"
+                android:text="All"
                 android:textColor="#FFFFFF"
                 android:textSize="11sp"
                 android:textStyle="bold" />
 
             <TextView
-                android:id="@+id/tab_latest"
+                android:id="@+id/tab_trending"
                 android:layout_width="wrap_content"
                 android:layout_height="match_parent"
                 android:gravity="center"
-                android:paddingHorizontal="12dp"
-                android:text="Latest"
-                android:textColor="#CBD5E1"
-                android:textSize="11sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/tab_presets"
-                android:layout_width="wrap_content"
-                android:layout_height="match_parent"
-                android:gravity="center"
-                android:paddingHorizontal="12dp"
-                android:text="Presets"
+                android:paddingHorizontal="14dp"
+                android:text="Trending"
                 android:textColor="#CBD5E1"
                 android:textSize="11sp"
                 android:textStyle="bold" />
         </LinearLayout>
     </LinearLayout>
 
-    <!-- Left 3D Preview Panel -->
     <LinearLayout
         android:id="@+id/skin_preview_panel"
         android:layout_width="210dp"
@@ -164,9 +151,9 @@
                 android:layout_height="36dp"
                 android:layout_marginEnd="6dp"
                 android:layout_weight="1"
-                android:background="@drawable/zein_launch_btn_bg"
+                android:background="@drawable/zein_pill_cyan"
                 android:text="✓ Active"
-                android:textColor="#050A14"
+                android:textColor="#FFFFFF"
                 android:textSize="11sp"
                 android:textStyle="bold"
                 app:backgroundTint="@null" />
@@ -185,7 +172,6 @@
         </LinearLayout>
     </LinearLayout>
 
-    <!-- Right Skin Grid -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/skin_recycler"
         android:layout_width="0dp"
