@@ -6,7 +6,7 @@
     android:layout_height="wrap_content"
     android:layout_marginVertical="@dimen/_4sdp"
     android:paddingVertical="@dimen/_12sdp"
-    android:background="@drawable/background_item"
+    android:background="@drawable/bg_mod_chip_glass"
     app:ripple_for_constraint="true">
 
     <com.google.android.material.imageview.ShapeableImageView

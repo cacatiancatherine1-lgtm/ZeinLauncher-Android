@@ -6,11 +6,12 @@
     android:layout_height="wrap_content"
     android:layout_marginVertical="@dimen/_4sdp"
     android:padding="@dimen/_8sdp"
-    android:background="@drawable/background_item"
+    android:background="@drawable/bg_mod_chip_glass"
     app:ripple_for_constraint="true">
 
     <RadioButton
         android:id="@+id/radio_button"
+        app:buttonTint="#22D3EE"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         app:layout_constraintStart_toStartOf="parent"
@@ -41,6 +42,8 @@
 
         <TextView
             android:id="@+id/version_name"
+            android:textColor="#FFFFFF"
+            android:textStyle="bold"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:ellipsize="marquee"
@@ -66,6 +69,7 @@
 
     <ImageButton
         android:id="@+id/favorite"
+        app:tint="#22D3EE"
         android:layout_width="@dimen/_28sdp"
         android:layout_height="@dimen/_28sdp"
         android:layout_marginEnd="@dimen/_8sdp"
@@ -80,6 +84,7 @@
 
     <ImageButton
         android:id="@+id/operate"
+        app:tint="#FFFFFF"
         android:layout_width="@dimen/_28sdp"
         android:layout_height="@dimen/_28sdp"
         android:background="?android:attr/selectableItemBackgroundBorderless"
