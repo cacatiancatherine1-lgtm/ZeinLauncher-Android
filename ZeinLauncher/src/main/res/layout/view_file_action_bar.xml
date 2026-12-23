@@ -1,70 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.appcompat.widget.LinearLayoutCompat xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="wrap_content"
     android:layout_height="wrap_content"
-    android:layout_marginHorizontal="@dimen/_8sdp"
-    android:layout_marginBottom="@dimen/_26sdp"
-    android:gravity="center_horizontal"
+    android:gravity="center_vertical"
     android:orientation="horizontal">
-
-    <ImageButton
-        android:id="@+id/refresh_button"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:background="?android:attr/selectableItemBackgroundBorderless"
-        android:contentDescription="@string/generic_refresh"
-        android:scaleType="fitCenter"
-        android:src="@drawable/ic_refresh" />
-
-    <ImageButton
-        android:id="@+id/search_button"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:background="?android:attr/selectableItemBackgroundBorderless"
-        android:contentDescription="@string/generic_search"
-        android:scaleType="fitCenter"
-        android:src="@drawable/ic_search" />
-
-    <ImageButton
-        android:id="@+id/paste_button"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:background="?android:attr/selectableItemBackgroundBorderless"
-        android:contentDescription="@string/generic_paste"
-        android:scaleType="fitCenter"
-        android:src="@drawable/ic_paste" />
-
-    <ImageButton
-        android:id="@+id/add_file_button"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:background="?android:attr/selectableItemBackgroundBorderless"
-        android:contentDescription="@string/file_add_file"
-        android:scaleType="fitCenter"
-        android:src="@drawable/ic_add_new" />
-
-    <ImageButton
-        android:id="@+id/create_folder_button"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:background="?android:attr/selectableItemBackgroundBorderless"
-        android:contentDescription="@string/file_create_folder"
-        android:scaleType="fitCenter"
-        android:src="@drawable/ic_add" />
-
-    <ImageButton
-        android:id="@+id/return_button"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:background="?android:attr/selectableItemBackgroundBorderless"
-        android:contentDescription="@string/generic_return"
-        android:scaleType="fitCenter"
-        android:src="@drawable/ic_close" />
-
+    <ImageButton android:id="@+id/return_button" android:layout_width="@dimen/_30sdp" android:layout_height="@dimen/_26sdp" android:layout_marginEnd="@dimen/_6sdp" android:background="@drawable/bg_mod_install_cyan" android:contentDescription="@string/generic_return" android:padding="@dimen/_4sdp" android:scaleType="fitCenter" android:src="@drawable/ic_zein_back" app:tint="#FFFFFF" />
+    <ImageButton android:id="@+id/refresh_button" android:layout_width="@dimen/_26sdp" android:layout_height="@dimen/_26sdp" android:layout_marginEnd="@dimen/_4sdp" android:background="@drawable/bg_mod_chip_glass" android:contentDescription="@string/generic_refresh" android:padding="@dimen/_4sdp" android:scaleType="fitCenter" android:src="@drawable/ic_refresh" app:tint="#22D3EE" />
+    <ImageButton android:id="@+id/search_button" android:layout_width="@dimen/_26sdp" android:layout_height="@dimen/_26sdp" android:layout_marginEnd="@dimen/_4sdp" android:background="@drawable/bg_mod_chip_glass" android:contentDescription="@string/generic_search" android:padding="@dimen/_4sdp" android:scaleType="fitCenter" android:src="@drawable/ic_search" app:tint="#22D3EE" />
+    <ImageButton android:id="@+id/paste_button" android:layout_width="@dimen/_26sdp" android:layout_height="@dimen/_26sdp" android:layout_marginEnd="@dimen/_4sdp" android:background="@drawable/bg_mod_chip_glass" android:contentDescription="@string/generic_paste" android:padding="@dimen/_4sdp" android:scaleType="fitCenter" android:src="@drawable/ic_paste" app:tint="#22D3EE" />
+    <ImageButton android:id="@+id/add_file_button" android:layout_width="@dimen/_26sdp" android:layout_height="@dimen/_26sdp" android:layout_marginEnd="@dimen/_4sdp" android:background="@drawable/bg_mod_chip_glass" android:contentDescription="@string/file_add_file" android:padding="@dimen/_4sdp" android:scaleType="fitCenter" android:src="@drawable/ic_add_new" app:tint="#22D3EE" />
+    <ImageButton android:id="@+id/create_folder_button" android:layout_width="@dimen/_26sdp" android:layout_height="@dimen/_26sdp" android:background="@drawable/bg_mod_chip_glass" android:contentDescription="@string/file_create_folder" android:padding="@dimen/_4sdp" android:scaleType="fitCenter" android:src="@drawable/ic_add" app:tint="#22D3EE" />
 </androidx.appcompat.widget.LinearLayoutCompat>
