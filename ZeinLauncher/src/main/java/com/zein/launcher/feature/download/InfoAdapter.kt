@@ -114,6 +114,7 @@ class InfoAdapter(
                         ZHTools.swapFragmentWithAnim(fragment, DownloadModFragment::class.java, DownloadModFragment.TAG, null)
                     }
                 }
+                cardInstallBtn.setOnClickListener { root.performClick() }
 
                 titleTextview.text =
                     if (ZHTools.areaChecks("zh")) {
@@ -216,7 +217,9 @@ class InfoAdapter(
                     topMargin = verticalMargin
                     bottomMargin = verticalMargin
                 }
-                background = ContextCompat.getDrawable(context, R.drawable.background_mod_category)
+                background = ContextCompat.getDrawable(context, R.drawable.bg_mod_chip_glass)
+                setTextColor(0xFFE2E8F0.toInt())
+                setPadding(16, 4, 16, 4)
             }
         }
 
@@ -231,6 +234,9 @@ class InfoAdapter(
             layoutParams.setMargins(0, 0, Tools.dpToPx(10f).toInt(), 0)
             textView.setTextSize(TypedValue.COMPLEX_UNIT_PX, Tools.dpToPx(9F))
             textView.layoutParams = layoutParams
+            textView.background = ContextCompat.getDrawable(context, R.drawable.bg_mod_chip_glass)
+            textView.setTextColor(0xFFCBD5E1.toInt())
+            textView.setPadding(14, 4, 14, 4)
             return textView
         }
     }
