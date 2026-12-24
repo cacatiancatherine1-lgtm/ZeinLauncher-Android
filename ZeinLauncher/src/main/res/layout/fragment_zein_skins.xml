@@ -15,7 +15,7 @@
         app:layout_constraintTop_toTopOf="parent">
 
         <com.zein.launcher.ui.view.AnimButton
-            android:id="@+id/skin_back_button" android:visibility="gone"
+            android:id="@+id/skin_back_button" android:drawableStart="@drawable/ic_zein_back" android:drawablePadding="4dp"
             android:layout_width="wrap_content"
             android:layout_height="36dp"
             android:background="@drawable/zein_card_bg"
