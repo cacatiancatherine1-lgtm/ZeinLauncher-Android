@@ -152,6 +152,7 @@ public class LauncherActivity extends BaseActivity {
                 binding.appTitleText.setText(title);
                 mSettingsButtonWrapper.setButtonType(ButtonType.HOME);
             }
+        }
     };
 
     private final TaskCountListener mDoubleLaunchPreventionListener = taskCount -> {
