@@ -458,7 +458,6 @@ public class LauncherActivity extends BaseActivity {
         });
         binding.zeinTopBackBtn.setOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
         binding.appTitleText.setText(InfoDistributor.APP_NAME);
-        });
 
         binding.progressLayout.observe(ProgressLayout.DOWNLOAD_MINECRAFT);
         binding.progressLayout.observe(ProgressLayout.UNPACK_RUNTIME);
